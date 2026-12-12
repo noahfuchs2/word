@@ -38,3 +38,15 @@
 .shortcut-list{margin:0}.shortcut-list>div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #ece5f2}.shortcut-list dt{font-size:12px;color:#706079;line-height:1.6}.shortcut-list dd{margin:0;flex-shrink:0}.shortcut-list kbd{font-size:11px;color:#694d7b;background:#f3edf8;padding:5px 7px}
 @media(max-width:700px){.history-toggle,.focus-toggle{font-size:0}.statusbar .checkpoint-hint{display:none}.shortcut-list>div{gap:8px}.shortcut-list kbd{font-size:10px}.shortcut-list dt{font-size:11px}}
 :root:fullscreen{background:#f4f3f7}
+/* Every UI hover surface has a deliberate shape and breathing room. */
+button{border-radius:6px}
+.subtle{padding:6px 8px}.statusbar button{padding:4px 6px;border-radius:5px}
+.ribbon-tabs button{padding:0 9px;margin:3px 0;border-radius:5px}
+.ribbon-tabs>div{gap:8px}.ribbon-tabs button.active:after{left:9px;right:9px;bottom:-3px}
+.ribbon-tabs button:hover:not(:disabled){background:#f0edf8}
+.table-toolbar button{padding:5px 8px;border-radius:5px}
+.section-label button,.toast>button{width:24px;height:24px;padding:4px;border-radius:5px}
+.version-item{padding:7px 8px 22px;margin:0 -8px;width:calc(100% + 16px);border-radius:7px}.version-item:after{left:18px;top:28px}
+.library-name{padding:7px 9px;border-radius:6px}.profile{border-radius:8px}.profile:hover:not(:disabled){background:#f0edf8}
+@media(max-width:700px){.subtle{padding:6px}.statusbar button{padding:3px 4px}}
+.editor-area{overflow-anchor:none}

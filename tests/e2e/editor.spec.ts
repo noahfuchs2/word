@@ -135,3 +135,32 @@ test('small interface text is readable while document metrics stay unchanged', a
   await expect(page.locator('.paper-sheet')).toHaveCount(3)
   expect(await page.locator('.document-content').evaluate(e=>getComputedStyle(e).fontSize)).toBe('17.3333px')
 })
+
+test('clicking page whitespace after refocusing does not jump or change content', async ({ page }) => {
+  await page.goto('/');const editor=page.locator('.document-content');await expect(editor).toBeVisible()
+  const original=await editor.textContent()
+  await editor.click();await page.keyboard.press('Control+End')
+  for (const zoom of [85,100,65]) {
+    await page.getByRole('slider',{name:'Zoom',exact:true}).fill(String(zoom))
+    await page.waitForTimeout(150)
+    const gap=page.locator('.page-spacer').first();await gap.scrollIntoViewIfNeeded()
+    await page.getByRole('textbox',{name:'Dokumenttitel'}).focus()
+    const area=page.locator('.editor-area'), a=(await area.boundingBox())!, g=(await gap.boundingBox())!
+    const top=await area.evaluate(e=>e.scrollTop)
+    await page.mouse.click(g.x+g.width/2,Math.min(a.y+a.height-15,Math.max(a.y+15,g.y+g.height/2)))
+    await page.waitForTimeout(150)
+    expect(Math.abs(await area.evaluate(e=>e.scrollTop)-top)).toBeLessThan(3)
+    await expect(editor).toBeFocused()
+    expect(await editor.textContent()).toBe(original)
+  }
+})
+
+test('hover controls have rounded padded hit surfaces', async ({ page }) => {
+  await page.goto('/');await expect(page.locator('.document-content')).toBeVisible()
+  for (const selector of ['.focus-toggle','.history-toggle','.statusbar button','.ribbon-tabs button','.section-label button','.version-item']) {
+    const button=page.locator(selector).first();await button.hover()
+    const css=await button.evaluate(e=>{const s=getComputedStyle(e);return {radius:parseFloat(s.borderTopLeftRadius),padding:parseFloat(s.paddingLeft),background:s.backgroundColor}})
+    expect(css.radius).toBeGreaterThanOrEqual(5);expect(css.padding).toBeGreaterThanOrEqual(4)
+    await expect.poll(() => button.evaluate(e => getComputedStyle(e).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+  }
+})
