@@ -71,3 +71,38 @@ test('long paragraphs paginate without polluting the saved JSON', async ({ page 
   expect(saved.content).toHaveLength(1)
   expect(JSON.stringify(saved)).not.toContain('page-spacer')
 })
+
+test('compact ribbon and sidebar persist, focus restores the previous layout', async ({ page }) => {
+  await page.goto('/');await expect(page.locator('.document-content')).toBeVisible()
+  const height=await page.locator('.editor-area').evaluate(e=>e.clientHeight)
+  await page.getByRole('button',{name:'Menüband einklappen (Strg+F1)',exact:true}).click()
+  await expect(page.locator('.toolbar')).toBeHidden()
+  expect(await page.locator('.editor-area').evaluate(e=>e.clientHeight)).toBeGreaterThan(height)
+  await page.getByRole('button',{name:'Linke Seitenleiste ausblenden',exact:true}).click()
+  await expect(page.locator('.sidebar')).toBeHidden()
+  await page.reload();await expect(page.locator('.toolbar')).toBeHidden();await expect(page.locator('.sidebar')).toBeHidden()
+  await page.getByRole('button',{name:'Fokus',exact:true}).click()
+  await expect(page.locator('.ribbon')).toBeHidden();await expect(page.locator('.history-panel')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.ribbon')).toBeVisible();await expect(page.locator('.history-panel')).toBeVisible()
+  await expect(page.locator('.sidebar')).toBeHidden();await expect(page.locator('.toolbar')).toBeHidden()
+  await page.keyboard.press('Control+F1');await expect(page.locator('.toolbar')).toBeVisible()
+  await page.getByRole('button',{name:'Linke Seitenleiste einblenden',exact:true}).click();await expect(page.locator('.sidebar')).toBeVisible()
+})
+
+test('typing batches page layout work without delaying durable saving', async ({ page }) => {
+  await page.goto('/');const editor=page.locator('.document-content');await expect(editor).toBeVisible()
+  await page.waitForTimeout(250)
+  await page.evaluate(()=>{
+    const win=window as typeof window & { layoutPasses:number };win.layoutPasses=0
+    new MutationObserver(records=>{for(const r of records)if(!(r.oldValue||'').includes('measuring'))win.layoutPasses++}).observe(document.querySelector('.document-content')!.parentElement!,{attributes:true,attributeOldValue:true,attributeFilter:['class']})
+  })
+  await editor.click();await page.keyboard.press('Control+End')
+  const start=Date.now();await page.keyboard.type(' Performance bleibt beim Schreiben wichtig. '.repeat(3))
+  await expect(page.locator('.saved-indicator')).toHaveText('Gespeichert');await page.waitForTimeout(200)
+  const passes=await page.evaluate(()=>(window as typeof window & {layoutPasses:number}).layoutPasses)
+  console.log(`Typing smoke test: ${Date.now()-start}ms, ${passes} page-layout batches for 129 characters`)
+  expect(passes).toBeGreaterThan(0)
+  expect(passes).toBeLessThan(65)
+  await page.reload();await expect(editor).toContainText('Performance bleibt beim Schreiben wichtig.')
+})

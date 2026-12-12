@@ -22,6 +22,16 @@ Die Windows-Dateien sind **nicht digital signiert**. Windows/SmartScreen kann da
 
 Die Windows-Binärdateien wurden unter Linux für Windows x64 cross-kompiliert und als PE-Dateien geprüft. **Ein Start, Installation, Deinstallation und nativer Druck auf einem echten Windows-Rechner konnten hier nicht getestet werden.** Browser-Tests ersetzen diese Windows-Prüfung nicht.
 
+## Mehr Platz zum Schreiben
+
+- Die obere Leiste ist kompakter (48 px Titelzeile statt 69 px, schlankere Tabs/Werkzeuge).
+- Pfeil oben rechts oder **Strg+F1**: Menüband ein-/ausklappen. Die Tabs bleiben erreichbar; ein Klick darauf öffnet die Werkzeuge wieder.
+- Schalter oben links: linke Dokument-/Gliederungsleiste ein-/ausblenden.
+- **Fokus** oben rechts oder **Strg+Umschalt+F**: beide Seitenleisten und das gesamte Menüband ausblenden. **Esc** oder „Fokus verlassen“ stellt die vorherige Ansicht wieder her.
+- Ansichtseinstellungen werden lokal gemerkt, auch nach Neustart. Sie sind nicht Teil des Dokuments oder dessen Versionsverlaufs.
+
+Performance: Paginierung bündelt schnelle Eingabefolgen in höchstens etwa einem Layoutlauf je 80 ms. Wortzählung, Gliederung und Versionsfilter werden zwischengespeichert; reine Layouttransaktionen rendern nicht mehr die gesamte Oberfläche neu. Das sofortige Speicherjournal/IndexedDB-Speichern wird nicht verzögert. Dies sind gezielte Optimierungen, kein Versprechen einer pauschalen Beschleunigung auf jeder Hardware.
+
 ## Funktionen
 
 - Formatierter Text, Überschriften, Fett/Kursiv/Unterstrichen/Durchgestrichen, Schriftarten/-größen, Textfarbe und Hervorhebung.

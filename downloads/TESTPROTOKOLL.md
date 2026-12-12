@@ -27,3 +27,9 @@ Keine Windows-VM und kein Wine verfügbar. **Folgendes ist nicht als getestet an
 ## Layoutgrenzen
 
 Einzelne extrem hohe Tabellenzeilen, Bilder oder verschachtelte Blöcke können größer als eine Seite sein. In diesem Fall Inhalte teilen oder verkleinern. Es handelt sich nicht um die Word-/LaTeX-Layoutengine. PDF vor Veröffentlichung ansehen. DOCX ist ein Basisformat-Austausch, kein verlustfreier Konverter; Formeln und komplexe Strukturen prüfen.
+
+## Ergänzung: Arbeitsfläche und Performance
+
+- Zwei zusätzliche Browser-Tests (insgesamt 8 Browser- und 11 Unit-Tests): Menüband/Seitenleiste ausblenden, gespeicherte Ansicht nach Reload, Fokusmodus und Wiederherstellung der vorherigen Ansicht per Esc/Strg+F1.
+- Eingabe-Smoke-Test: 129 Zeichen im bestehenden dreiseitigen Dokument, 17 gebündelte Layoutläufe in ca. 1,9 Sekunden einschließlich Eingabe/Prüfwartezeit. Arbeitsstand nach Reload vorhanden. Kein kontrollierter Vorher/Nachher-Benchmark; keine allgemeine Prozentangabe zur Beschleunigung.
+- Speichervorgänge bleiben unmittelbar; nur visuelle Seitenberechnungen werden bis zu 80 ms gebündelt. Beim Drucken wird die Paginierung synchron aktualisiert.
