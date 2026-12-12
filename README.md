@@ -154,3 +154,19 @@ Quellcode, Lockfiles, Build-Skripte, Tests und Dokumentation werden versioniert.
 Die wenigen DLLs unter `desktop/vendor` sind eine bewusste Ausnahme: fest versionierte Drittanbieter-Eingaben (WebView2 Loader) mit Lizenz, keine selbst erzeugten App-Binaries. Sie ermöglichen den vorhandenen Go-Build ohne Moduldownload.
 
 Die Bereinigung entfernt die früheren Build-Dateien aus dem aktuellen Git-Stand, **nicht aus alten Commits**. Eine nachträgliche Historienbereinigung wäre ein separater, koordinierter Rewrite mit Auswirkungen auf bestehende Klone und wird nicht automatisch ausgeführt.
+
+### Fehler: `spawnSync go ENOENT` beim Windows-Paketbau
+
+Das ist kein erfolgreicher EXE-Build: Go fehlt oder ist im Terminal-PATH nicht verfügbar. Node.js 22.20.0 ist ausreichend. In PowerShell:
+
+```powershell
+winget install --id GoLang.Go -e
+```
+
+Danach PowerShell **neu öffnen**, `go version` prüfen (mindestens 1.23) und `npm run package:win` erneut ausführen. Alternativ Go von https://go.dev/dl/ installieren. Bei einer eigenen Installation kann z. B. `$env:GO_BINARY = "C:\Program Files\Go\bin\go.exe"` verwendet werden. Der Paketbau prüft Go jetzt vor dem Frontend-Build und meldet fehlende/zu alte Versionen verständlich.
+
+Ohne Go sind `npm run dev` und `npm run build` möglich; letzteres erzeugt die eigenständig nutzbare `dist/index.html`. Bereits veröffentlichte Installer gibt es auf der Produktwebsite bzw. als CI-Artefakt, ohne lokalen Paketbau.
+
+### npm-Sicherheitsmeldungen
+
+Nicht blind `npm audit fix --force` ausführen. Nach `git pull` und `npm ci` sollte das aktualisierte Lockfile verwendet werden. Vitest wurde gezielt auf 4.1.12 aktualisiert, um die gemeldeten Testwerkzeug-Schwachstellen zu beheben; der vollständige `npm audit` meldete bei der Prüfung null bekannte Schwachstellen. Dies ist eine Momentaufnahme der npm-Advisory-Datenbank, keine allgemeine Sicherheitsgarantie. CI prüft künftig das vollständige Audit ab Schweregrad moderate.

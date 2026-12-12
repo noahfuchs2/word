@@ -14,6 +14,8 @@ jobs:
           go-version: '1.26.4'
           cache: false
       - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm run test:build-tools
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

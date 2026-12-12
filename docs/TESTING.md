@@ -55,3 +55,7 @@ Drei weitere Playwright-Tests mit separater statischer Preview: richtige Version
 ## Adaptive Laptop-Ansicht
 
 Sieben weitere Editor-Integrationstests, insgesamt 33 Tests (11 Unit, 19 Editor-Browser, 3 Website-Browser), plus Paketprüfung. Viewports 1366×768, 1280×720, 1024×640, 820×600 und 390×844: initial volle Editorbreite, mehr als 75 % der Höhe als Arbeitsbereich, keine horizontale Überbreite bei automatischer Seitenbreite, schließbare Leisten-Panels, erreichbare Werkzeuge und Exportdialog im Fenster. Zusätzlich Fensterwechsel Laptop/Desktop mit bewahrten Desktoppräferenzen und manuellem Zoom; Tastaturfokus im Panel; neues Dokument anlegen, tippen und nach Reload wiederfinden. 1366×768 und 390×844 visuell geprüft. Die Messungen beziehen sich auf CSS-Pixel, nicht auf ein bestimmtes Windows-Skalierungsgerät. Native Windows-Prüfung bleibt separat erforderlich.
+
+## Build-Voraussetzungen und npm-Audit
+
+Vitest 4.1.12 ersetzt die verwundbaren Testwerkzeug-Abhängigkeiten; `npm audit` für alle Abhängigkeiten meldet bei Prüfung null bekannte Schwachstellen. Vier Node-Buildtool-Tests prüfen fehlendes Go, alte/ungültige Versionsausgabe, unterstützte Versionen/Pfade mit Leerzeichen und andere Startfehler. Die Go-Prüfung läuft vor dem Frontend-Build sowie beim direkten Aufruf des Paket-Skripts. Der native Windows-Installationslauf wird dadurch nicht ersetzt.

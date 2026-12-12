@@ -2,9 +2,11 @@ import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
+import { checkGo } from './check-go.mjs'
 import { zipSync } from 'fflate'
 
 const root = path.resolve(import.meta.dirname, '..')
+checkGo()
 const output = path.join(root, 'downloads')
 mkdirSync(output, { recursive: true })
 const desktop = path.join(root, 'desktop')
