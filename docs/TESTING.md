@@ -92,3 +92,11 @@ die lokale App-URL eingeschränkt.
 Sechs zusätzliche Playwright-Tests simulieren ausschließlich die Bridge und
 prüfen Browser-Abgrenzung, feste Befehle, Maximierungszustand, Speicherschutz
 und die Kopfzeile bei 1280/640 CSS-Pixeln. Sie ersetzen keinen Windows-Laufzeittest.
+
+Layout-Regression der Desktop-Fenstersteuerung: Der Resize-Container muss als
+fixiertes Overlay außerhalb des CSS-Grids bleiben (`pointer-events: none` am
+Container, `auto` nur an den schmalen Rändern). Vier zusätzliche Tests prüfen
+bei 1280, 1427, 1512 und 1920 CSS-Pixeln die vollständige Workspace-Höhe,
+Kopfzeilenposition, Seitenleisten-Geometrie und Eingaben nach Maximieren und
+Wiederherstellen. Damit wird nicht nur die Sichtbarkeit der Fensterknöpfe,
+sondern auch die Anordnung des Editors abgesichert.
