@@ -33,3 +33,7 @@ Einzelne extrem hohe Tabellenzeilen, Bilder oder verschachtelte Blöcke können 
 - Zwei zusätzliche Browser-Tests (insgesamt 8 Browser- und 11 Unit-Tests): Menüband/Seitenleiste ausblenden, gespeicherte Ansicht nach Reload, Fokusmodus und Wiederherstellung der vorherigen Ansicht per Esc/Strg+F1.
 - Eingabe-Smoke-Test: 129 Zeichen im bestehenden dreiseitigen Dokument, 17 gebündelte Layoutläufe in ca. 1,9 Sekunden einschließlich Eingabe/Prüfwartezeit. Arbeitsstand nach Reload vorhanden. Kein kontrollierter Vorher/Nachher-Benchmark; keine allgemeine Prozentangabe zur Beschleunigung.
 - Speichervorgänge bleiben unmittelbar; nur visuelle Seitenberechnungen werden bis zu 80 ms gebündelt. Beim Drucken wird die Paginierung synchron aktualisiert.
+
+## Ergänzung: Lesbarkeit und Tastenkürzel
+
+Insgesamt 21 Tests (11 Unit-/Speicher-Tests, 10 Browser-Tests). Zusätzliche Abnahme: Seitenleisten per Tastatur auch bei Fokus im Dokument; Fokusmodus; echtes Fullscreen-API ein/aus; Tastenkürzel-Dialog, keine Ansichtsänderung hinter geöffnetem Dialog, unveränderter Dokumenttext. Schriftgrößen wichtiger UI-Metadaten mindestens 10 px, Dokument-Grundschrift weiterhin 13 pt / drei Beispielseiten. Native Windows-F11-/WebView2-Unterstützung weiterhin nicht separat getestet.

@@ -106,3 +106,32 @@ test('typing batches page layout work without delaying durable saving', async ({
   expect(passes).toBeLessThan(65)
   await page.reload();await expect(editor).toContainText('Performance bleibt beim Schreiben wichtig.')
 })
+
+test('view shortcuts toggle panels and fullscreen without altering the document', async ({ page }) => {
+  await page.goto('/');const editor=page.locator('.document-content');await expect(editor).toBeVisible()
+  const original=(await editor.textContent()) || ''
+  await editor.click()
+  await page.keyboard.press('Control+Alt+1');await expect(page.locator('.sidebar')).toBeHidden()
+  await page.keyboard.press('Control+Alt+1');await expect(page.locator('.sidebar')).toBeVisible()
+  await page.keyboard.press('Control+Alt+2');await expect(page.locator('.history-panel')).toHaveCount(0)
+  await page.keyboard.press('Control+Alt+2');await expect(page.locator('.history-panel')).toBeVisible()
+  await page.keyboard.press('Control+Shift+f');await expect(page.locator('.ribbon')).toBeHidden()
+  await page.keyboard.press('Escape');await expect(page.locator('.ribbon')).toBeVisible()
+  await page.keyboard.press('F11');await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true)
+  await page.keyboard.press('F11');await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(false)
+  await page.getByRole('button',{name:'Ansicht',exact:true}).click()
+  await page.getByRole('button',{name:'Tastenkürzel',exact:true}).click()
+  await expect(page.getByRole('dialog')).toContainText('Strg+Alt+1')
+  await page.keyboard.press('Control+Alt+1');await expect(page.locator('.sidebar')).toBeVisible()
+  await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(editor).toHaveText(original)
+})
+
+test('small interface text is readable while document metrics stay unchanged', async ({ page }) => {
+  await page.goto('/');await expect(page.locator('.document-content')).toBeVisible()
+  for (const selector of ['.statusbar','.recent-doc small','.version-item small','.history-bottom p','.canvas-caption']) {
+    expect(await page.locator(selector).first().evaluate(e=>parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(10)
+  }
+  await expect(page.locator('.paper-sheet')).toHaveCount(3)
+  expect(await page.locator('.document-content').evaluate(e=>getComputedStyle(e).fontSize)).toBe('17.3333px')
+})

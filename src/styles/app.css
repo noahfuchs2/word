@@ -10,3 +10,31 @@
 @media(max-width:700px){.history-panel{top:48px}.focus-toggle{font-size:0;gap:0}.topbar-actions{gap:4px}.document-name>input{width:125px}.topbar{gap:5px}.ribbon-tabs>div{gap:20px}}
 @media print{.focus-toggle{display:none!important}}
 @media (min-width:701px) and (max-width:950px){.app:not(.left-closed):not(.focus-mode) .sidebar{visibility:visible;position:fixed;top:48px;bottom:0;left:0;width:225px;z-index:6;box-shadow:8px 0 30px #4631501c;padding-top:20px}}
+/* Readability: UI only. Document typography and PDF metrics stay unchanged. */
+@media screen{
+  :root{--muted:#756d80}
+  .section-label,.section-label>span{font-size:10px;color:#776e84}
+  .recent-doc small,.profile small{font-size:10px;color:#7c7288}
+  .recent-doc div>span{font-size:12px}.outline button{font-size:11px;color:#746a80}.outline .outline-sub{font-size:10px!important}
+  .local-note strong{font-size:10px;color:#746a80}.local-note span{font-size:10px;color:#7c7288;line-height:1.5}
+  .breadcrumb,.saved-indicator,.ribbon-tabs>span{font-size:10px;color:#786e84}
+  .subtle,.ribbon-tabs button,.toolbar select,.tool-text{font-size:11px;color:#6d6379}
+  .subtle.active{color:#7050a8}.export-button{font-size:11px}
+  .toolbar .font-group>select:first-child{max-width:124px}.toolbar .size-select{width:55px}
+  .canvas-caption,.end-note{font-size:10px;color:#81758e}
+  .statusbar,.statusbar button{font-size:10px;color:#756a82}.checkpoint-hint{font-size:9px}
+  .history-intro{font-size:10px;color:#81718f}.current-version strong{font-size:11px;color:#665075}
+  .current-version small,.version-item small{font-size:10px;color:#82718f}
+  .version-item strong,.history-panel .version-item strong{font-size:10px;color:#776087}.version-item.milestone strong{color:#694681}
+  .day-label,.badge{font-size:10px;color:#80678f}.version-note{font-size:9px;color:#806094}
+  .history-bottom strong{font-size:10px;color:#7b628d}.history-bottom p{font-size:10px;color:#887397;line-height:1.7}
+  .version-item{padding-bottom:22px}.history-bottom{margin-top:10px;padding-top:12px}
+  .modal>header p,.field>span,.muted,.export-options small,.template-card>small,.library-name small,.compare-legend{font-size:11px!important;color:#7a6887}
+  .help-content p{color:#7a6688}.template-filters button,.template-card>strong,.library-name strong{font-size:12px}
+  .findbar,.findbar input,.findbar button,.findbar>span,.table-toolbar,.table-toolbar button{font-size:11px;color:#786089}
+  .icon-button{color:#756783}.timeline-dot{color:#8e73a4}.outline-mark{background:#aaa0b6}
+  .sidebar .side-nav button{color:#73697e}.sidebar .side-nav button.selected{color:#6543ad}
+}
+.shortcut-list{margin:0}.shortcut-list>div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #ece5f2}.shortcut-list dt{font-size:12px;color:#706079;line-height:1.6}.shortcut-list dd{margin:0;flex-shrink:0}.shortcut-list kbd{font-size:11px;color:#694d7b;background:#f3edf8;padding:5px 7px}
+@media(max-width:700px){.history-toggle,.focus-toggle{font-size:0}.statusbar .checkpoint-hint{display:none}.shortcut-list>div{gap:8px}.shortcut-list kbd{font-size:10px}.shortcut-list dt{font-size:11px}}
+:root:fullscreen{background:#f4f3f7}
