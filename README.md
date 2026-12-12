@@ -22,6 +22,22 @@ Die Windows-Dateien sind **nicht digital signiert**. Windows/SmartScreen kann da
 
 Die Windows-Binärdateien wurden unter Linux für Windows x64 cross-kompiliert und als PE-Dateien geprüft. **Ein Start, Installation, Deinstallation und nativer Druck auf einem echten Windows-Rechner konnten hier nicht getestet werden.** Browser-Tests ersetzen diese Windows-Prüfung nicht.
 
+## Lesbarkeit und Tastenkürzel
+
+Die kleinen UI-Beschriftungen sind auf etwa 10–11 px angehoben und dunkler gesetzt. Der Dokumentensatz und PDF-Seitenmaße bleiben unverändert.
+
+| Tastenkürzel | Aktion |
+|---|---|
+| F11 | Echtes Vollbild ein/aus (falls Browser/WebView es erlaubt) |
+| Strg+Umschalt+F | Fokusmodus ein/aus |
+| Esc | Fokus verlassen; Vollbild behandelt der Browser |
+| Strg+F1 | Menüband ein/aus |
+| Strg+Alt+1 | Linke Seitenleiste ein/aus |
+| Strg+Alt+2 | Versionsverlauf ein/aus |
+| Strg+Umschalt+? | Übersicht der Ansichts-Tastenkürzel |
+
+Die Übersicht ist auch unter **Ansicht → Tastenkürzel** sowie in der Hilfe erreichbar. Vollbild und Fokus sind unabhängig; Ansichts-Tastenkürzel ändern keine Dokumentinhalte. Bei geöffneten Dialogen werden die Leisten-Kürzel nicht ausgeführt. Auf dem Mac gilt ⌘ statt Strg, manche Tastaturen benötigen zusätzlich Fn. System/Browser können Kombinationen abfangen; bei gesperrter Fullscreen-API erscheint ein Hinweis. In der eingebetteten Vorschau kann Vollbild eingeschränkt sein.
+
 ## Mehr Platz zum Schreiben
 
 - Die obere Leiste ist kompakter (48 px Titelzeile statt 69 px, schlankere Tabs/Werkzeuge).
