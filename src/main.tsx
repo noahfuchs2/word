@@ -14,6 +14,7 @@ import { exportWord } from './export/word'
 import { HistoryPanel } from './ui/History'
 import { Field, IconButton, Modal } from './ui/primitives'
 import { viewShortcuts } from './ui/shortcuts'
+import { useCompact } from './ui/responsive'
 import { useView } from './ui/view'
 import logo from './assets/logo.svg?inline'
 import '@fontsource-variable/inter'
@@ -35,12 +36,27 @@ function App({ library }: { library: Library }) {
   const snapshot = doc.head
   const [tab, setTab] = useState('Start')
   const [view, setView] = useView()
-  const left = view.left && !view.focus
-  const history = view.history && !view.focus
-  const setLeft = (left: boolean) => setView(v => ({ ...v, left, focus: false }))
-  const setHistory = (history: boolean) => setView(v => ({ ...v, history, focus: false }))
-  const toggleRibbon = () => setView(v => ({ ...v, ribbon: !v.ribbon }))
-  const toggleFocus = () => setView(v => ({ ...v, focus: !v.focus }))
+  const compact = useCompact()
+  const [drawer, setDrawer] = useState<'left' | 'history' | null>(null)
+  const [compactTools, setCompactTools] = useState(false)
+  const ribbon = view.ribbon && (!compact || compactTools)
+  const left = !view.focus && (compact ? drawer === 'left' : view.left)
+  const history = !view.focus && (compact ? drawer === 'history' : view.history)
+  const setLeft = (left: boolean) => {
+    if (compact) { setDrawer(left ? 'left' : null); setView(v => ({ ...v, focus: false })) }
+    else setView(v => ({ ...v, left, focus: false }))
+  }
+  const setHistory = (history: boolean) => {
+    if (compact) { setDrawer(history ? 'history' : null); setView(v => ({ ...v, focus: false })) }
+    else setView(v => ({ ...v, history, focus: false }))
+  }
+  const toggleRibbon = () => {
+    if (compact) { setCompactTools(!ribbon); setView(v => ({ ...v, ribbon: true })) }
+    else setView(v => ({ ...v, ribbon: !v.ribbon }))
+  }
+  useEffect(() => { setDrawer(null); setCompactTools(false) }, [compact])
+  useEffect(() => { setDrawer(null) }, [state.active])
+  const toggleFocus = () => { setDrawer(null); setView(v => ({ ...v, focus: !v.focus })) }
   const [dialog, setDialog] = useState<Dialog>(null)
   const [fullscreen, setFullscreen] = useState(!!document.fullscreenElement)
   useEffect(() => {
@@ -56,7 +72,12 @@ function App({ library }: { library: Library }) {
     } catch { notify('Vollbild ist hier nicht erlaubt. Nutze den Fokusmodus oder maximiere das Fenster.') }
   }
   const [pages, setPages] = useState(1)
-  const [zoom, setZoom] = useState(85)
+  const [manualZoom, setManualZoom] = useState(85)
+  const [fitWidth, setFitWidth] = useState(compact)
+  const [availableWidth, setAvailableWidth] = useState(0)
+  const zoom = fitWidth && availableWidth ? Math.max(25, Math.min(100, Math.floor(availableWidth / pageSize(snapshot.page).width * 100))) : manualZoom
+  const setZoom = (value: number) => { setFitWidth(false); setManualZoom(value) }
+  useEffect(() => { if (compact) setFitWidth(true) }, [compact])
   const [toast, setToast] = useState('')
   const [checkpointName, setCheckpointName] = useState('')
   const [query, setQuery] = useState('')
@@ -71,6 +92,34 @@ function App({ library }: { library: Library }) {
   const fileInput = useRef<HTMLInputElement>(null)
   const imageInput = useRef<HTMLInputElement>(null)
   const canvas = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const area = canvas.current!
+    const measure = () => {
+      const css = getComputedStyle(area)
+      setAvailableWidth(Math.max(1, area.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - 4))
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(area)
+    measure()
+    return () => observer.disconnect()
+  }, [])
+  const drawerTrigger = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (!compact || !drawer) return
+    drawerTrigger.current = document.activeElement as HTMLElement
+    const panel = document.querySelector<HTMLElement>(drawer === 'left' ? '.sidebar' : '.history-panel')
+    panel?.querySelector<HTMLElement>('button, a[href]')?.focus({ preventScroll: true })
+    const handle = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || !panel || document.querySelector('dialog[open]')) return
+      const controls = Array.from(panel.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), [tabindex="0"]')).filter(el => el.getClientRects().length)
+      if (!controls.length) return
+      const first = controls[0], last = controls[controls.length - 1]
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
+    document.addEventListener('keydown', handle)
+    return () => { document.removeEventListener('keydown', handle); drawerTrigger.current?.focus({ preventScroll: true }) }
+  }, [compact, drawer])
   const editor = useEditor({
     extensions: extensions(value => { setFormula(value); setDialog('formula') }),
     content: asDoc(snapshot),
@@ -132,6 +181,7 @@ function App({ library }: { library: Library }) {
   useEffect(() => {
     const keyboard = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing || e.repeat) return
+      if (e.key === 'Escape' && compact && drawer && dialog === null) { e.preventDefault(); setDrawer(null); return }
       if (e.key === 'F11' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && dialog === null) {
         e.preventDefault(); void toggleFullscreen(); return
       }
@@ -219,27 +269,30 @@ function App({ library }: { library: Library }) {
   const sheetStyle = { '--paper-width': `${size.width}px`, '--paper-height': `${size.height}px`, '--page-x': `${size.x}px`, '--page-y': `${size.y}px`, '--page-stride': `${size.stride}px`, '--doc-font': `"${snapshot.page.font}"`, '--doc-font-size': `${snapshot.page.fontSize}pt`, '--doc-line-height': snapshot.page.lineHeight, '--doc-accent': snapshot.page.accent, '--zoom': zoom / 100, '--page-count': pages } as CSSProperties
   const close = () => setDialog(null)
   const selectionCount = countWords(editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to))
-  return <div className={`app ${!left ? 'left-closed' : ''} ${!history ? 'history-closed' : ''} ${!view.ribbon ? 'ribbon-collapsed' : ''} ${view.focus ? 'focus-mode' : ''}`}>
+  return <div className={`app ${!left ? 'left-closed' : ''} ${!history ? 'history-closed' : ''} ${!ribbon ? 'ribbon-collapsed' : ''} ${view.focus ? 'focus-mode' : ''} ${compact ? 'compact-layout' : ''}`}>
     <input hidden ref={fileInput} type="file" accept=".json,.docx" onChange={e => { const f = e.target.files?.[0]; if (f) void openFile(f); e.target.value = '' }}/>
     <input hidden ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e => { const f = e.target.files?.[0]; if (f) void insertImage(f); e.target.value = '' }}/>
-    <aside className="sidebar">
+    {compact && (left || history) && <button className="drawer-backdrop" aria-label="Seitenleiste schließen" onClick={() => setDrawer(null)}/>}
+    <aside className="sidebar" aria-label="Dokumentnavigation" role={compact && left ? 'dialog' : undefined} aria-modal={compact && left ? true : undefined}>
+      {compact && <button className="drawer-close" onClick={() => setDrawer(null)}><X size={17}/>Schließen</button>}
       <a className="brand" href="#" onClick={e => { e.preventDefault(); setDialog('library') }}><img src={logo}/><span>vellaro<span className="brand-dot">.</span></span></a>
       <button className="new-document" aria-label="Neues Dokument" onClick={() => setDialog('templates')}><Plus size={18}/>Neues Dokument<span>＋</span></button>
       <nav className="side-nav"><button className="selected" onClick={() => setDialog('library')}><FileText size={18}/>Meine Dokumente<span>{documents.length}</span></button><button onClick={() => setDialog('templates')}><LayoutTemplate size={18}/>Vorlagen<ArrowUpRight size={14}/></button></nav>
       <div className="section-label">ZULETZT BEARBEITET <button aria-label="Dokument importieren" title="JSON oder DOCX importieren" onClick={() => fileInput.current?.click()}><Plus size={15}/></button></div>
-      <div className="recent-documents">{documents.slice(0, 6).map(d => <button key={d.id} className={`recent-doc ${d.id === state.active ? 'selected' : ''}`} onClick={() => library.select(d.id)}><FileText size={16}/><div><span>{d.head.title}</span><small>{d.id === state.active ? 'Gerade geöffnet' : fullDate(new Date(d.edited))}</small></div>{d.favorite && <Star size={12}/>}</button>)}</div>
+      <div className="recent-documents">{documents.slice(0, 6).map(d => <button key={d.id} className={`recent-doc ${d.id === state.active ? 'selected' : ''}`} onClick={() => { library.select(d.id); if (compact) setDrawer(null) }}><FileText size={16}/><div><span>{d.head.title}</span><small>{d.id === state.active ? 'Gerade geöffnet' : fullDate(new Date(d.edited))}</small></div>{d.favorite && <Star size={12}/>}</button>)}</div>
       <div className="sidebar-separator"/><div className="section-label">IN DIESEM DOKUMENT <span>{outline.length}</span></div>
       <nav className="outline">{outline.map(o => <button key={o.index} className={o.level === 1 ? 'outline-title' : o.level > 2 ? 'outline-sub' : ''} onClick={() => {
         let pos = 0
         for (let i = 0; i < o.index; i++) pos += editor.state.doc.child(i).nodeSize
         editor.commands.setTextSelection(pos + 1)
         editor.view.domAtPos(pos + 1).node.parentElement?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        if (compact) setDrawer(null)
       }}><span className="outline-mark"/>{o.text}</button>)}</nav>
       <div className="sidebar-bottom"><div className="local-note"><ShieldCheck size={17}/><div><strong>Deine Worte bleiben bei dir.</strong><span>Lokal gespeichert. Ohne Cloud-Zwang.</span></div></div><button className="profile" onClick={() => setDialog('settings')}><span className="avatar">{state.preferences.name.split(' ').map(n => n[0]).slice(0, 2).join('')}</span><span><strong>{state.preferences.name}</strong><small>Persönlicher Arbeitsbereich</small></span><Settings size={17}/></button></div>
     </aside>
-    <section className="workspace">
-      <header className="topbar"><div className="document-name"><IconButton icon={left ? PanelLeftClose : PanelLeftOpen} label={left ? 'Linke Seitenleiste ausblenden' : 'Linke Seitenleiste einblenden'} title="Linke Seitenleiste (Strg+Alt+1)" onClick={() => setLeft(!left)}/><span className="breadcrumb">Dokumente <span>/</span></span><input aria-label="Dokumenttitel" value={snapshot.title} onChange={e => library.edit({ title: e.target.value })}/><IconButton icon={Star} label="Favorit" active={doc.favorite} onClick={() => library.favorite(doc)}/></div><div className="topbar-actions"><button className="subtle focus-toggle" aria-pressed={view.focus} onClick={toggleFocus} title="Fokusmodus (Strg+Umschalt+F), Esc zum Verlassen"><Maximize size={16}/>{view.focus ? 'Fokus verlassen' : 'Fokus'}</button><IconButton icon={view.ribbon ? ChevronUp : ChevronDown} label={view.ribbon ? 'Menüband einklappen (Strg+F1)' : 'Menüband ausklappen (Strg+F1)'} onClick={toggleRibbon}/><span className={`saved-indicator ${state.save}`}><CloudCheck size={16}/>{state.save === 'saved' ? 'Gespeichert' : state.save === 'saving' ? 'Speichert …' : 'Nicht gesichert'}</span><button className={`subtle history-toggle ${history ? 'active' : ''}`} title="Versionsverlauf (Strg+Alt+2)" onClick={() => setHistory(!history)}><History size={16}/>Verlauf</button><button className="export-button" onClick={() => setDialog('export')}><Download size={15}/>Exportieren<ChevronDown size={13}/></button></div></header>
-      <div className="ribbon"><div className="ribbon-tabs"><div>{tabs.map(t => <button className={tab === t ? 'active' : ''} key={t} onClick={() => { setTab(t); setView(v => ({ ...v, ribbon: true })) }}>{t}</button>)}<button onClick={() => setDialog('help')}>Hilfe</button></div><span><span className="live-dot"/>{state.save === 'saved' ? 'Automatisch gesichert' : state.save === 'saving' ? 'Wird gespeichert …' : 'Speicher prüfen'}</span></div>
+    <section className="workspace" inert={compact && (left || history) ? true : undefined}>
+      <header className="topbar"><div className="document-name"><IconButton icon={left ? PanelLeftClose : PanelLeftOpen} label={left ? 'Linke Seitenleiste ausblenden' : 'Linke Seitenleiste einblenden'} title="Linke Seitenleiste (Strg+Alt+1)" onClick={() => setLeft(!left)}/><span className="breadcrumb">Dokumente <span>/</span></span><input aria-label="Dokumenttitel" value={snapshot.title} onChange={e => library.edit({ title: e.target.value })}/><IconButton icon={Star} label="Favorit" active={doc.favorite} onClick={() => library.favorite(doc)}/></div><div className="topbar-actions"><button className="subtle focus-toggle" aria-pressed={view.focus} onClick={toggleFocus} title="Fokusmodus (Strg+Umschalt+F), Esc zum Verlassen"><Maximize size={16}/>{view.focus ? 'Fokus verlassen' : 'Fokus'}</button><IconButton icon={ribbon ? ChevronUp : ChevronDown} label={ribbon ? 'Menüband einklappen (Strg+F1)' : 'Menüband ausklappen (Strg+F1)'} onClick={toggleRibbon}/><span className={`saved-indicator ${state.save}`}><CloudCheck size={16}/>{state.save === 'saved' ? 'Gespeichert' : state.save === 'saving' ? 'Speichert …' : 'Nicht gesichert'}</span><button className={`subtle history-toggle ${history ? 'active' : ''}`} title="Versionsverlauf (Strg+Alt+2)" onClick={() => setHistory(!history)}><History size={16}/>Verlauf</button><button className="export-button" onClick={() => setDialog('export')}><Download size={15}/>Exportieren<ChevronDown size={13}/></button></div></header>
+      <div className="ribbon"><div className="ribbon-tabs"><div>{tabs.map(t => <button className={tab === t ? 'active' : ''} key={t} onClick={() => { setTab(t); setCompactTools(true); setView(v => ({ ...v, ribbon: true })) }}>{t}</button>)}<button onClick={() => setDialog('help')}>Hilfe</button></div><span><span className="live-dot"/>{state.save === 'saved' ? 'Automatisch gesichert' : state.save === 'saving' ? 'Wird gespeichert …' : 'Speicher prüfen'}</span></div>
       <div className="toolbar">
         <div className="tool-group undo-group"><IconButton icon={Undo2} label="Rückgängig (Strg+Z)" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}/><IconButton icon={Redo2} label="Wiederholen (Strg+Y)" disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()}/></div>
         {tab === 'Start' && <><div className="tool-group"><select aria-label="Absatzformat" className="style-select" value={editor.isActive('heading') ? `h${editor.getAttributes('heading').level}` : 'p'} onChange={e => e.target.value === 'p' ? editor.chain().focus().setParagraph().run() : editor.chain().focus().setHeading({ level: +e.target.value.slice(1) as 1 | 2 | 3 | 4 }).run()}><option value="p">Standardtext</option><option value="h1">Titel</option><option value="h2">Überschrift 1</option><option value="h3">Überschrift 2</option><option value="h4">Überschrift 3</option></select></div><div className="tool-group font-group"><select aria-label="Schriftart" value={editor.getAttributes('textStyle').fontFamily || snapshot.page.font} onChange={e => editor.chain().focus().setFontFamily(e.target.value).run()}>{fonts.map(f => <option key={f}>{f}</option>)}</select><select aria-label="Schriftgröße" className="size-select" value={parseFloat(editor.getAttributes('textStyle').fontSize || '') || snapshot.page.fontSize} onChange={e => editor.chain().focus().setFontSize(`${e.target.value}pt`).run()}>{[8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32, 40, 48].map(n => <option key={n}>{n}</option>)}</select></div><div className="tool-group"><IconButton icon={Bold} label="Fett (Strg+B)" active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()}/><IconButton icon={Italic} label="Kursiv (Strg+I)" active={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()}/><IconButton icon={Underline} label="Unterstrichen (Strg+U)" active={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()}/><IconButton icon={Strikethrough} label="Durchgestrichen" active={editor.isActive('strike')} onClick={() => editor.chain().focus().toggleStrike().run()}/><label className="color-picker" title="Textfarbe"><Type size={17}/><input type="color" aria-label="Textfarbe" value={editor.getAttributes('textStyle').color || '#292631'} onChange={e => editor.chain().focus().setColor(e.target.value).run()}/></label><IconButton icon={Highlighter} label="Hervorheben" active={editor.isActive('highlight')} onClick={() => editor.chain().focus().toggleHighlight({ color: '#f9e69e' }).run()}/></div><div className="tool-group align-group">{([{ icon: AlignLeft, value: 'left', label: 'Linksbündig' }, { icon: AlignCenter, value: 'center', label: 'Zentriert' }, { icon: AlignRight, value: 'right', label: 'Rechtsbündig' }, { icon: AlignJustify, value: 'justify', label: 'Blocksatz' }]).map(a => <IconButton key={a.value} icon={a.icon} label={a.label} active={editor.isActive({ textAlign: a.value })} onClick={() => editor.chain().focus().setTextAlign(a.value).run()}/>)}</div><div className="tool-group"><IconButton icon={List} label="Aufzählung" active={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()}/><IconButton icon={ListOrdered} label="Nummerierung" active={editor.isActive('orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()}/><IconButton icon={IndentDecrease} label="Einzug verkleinern" onClick={() => indent(editor, -1)}/><IconButton icon={IndentIncrease} label="Einzug vergrößern" onClick={() => indent(editor, 1)}/></div></>}
@@ -255,9 +308,9 @@ function App({ library }: { library: Library }) {
         {Array.from({ length: pages }, (_, i) => <div className="paper-sheet" key={i} style={{ top: i * size.stride, '--sheet-index': i } as CSSProperties}><div className="paper-header">{snapshot.page.header}</div><div className="paper-footer"><span>{snapshot.page.footer || (i > 0 ? snapshot.title : '')}</span>{snapshot.page.numbers && <span>{String(i + 1).padStart(2, '0')}<span className="page-total"> / {String(pages).padStart(2, '0')}</span></span>}</div></div>)}
         <EditorContent editor={editor}/>
       </div></div><div className="end-note"><span>✦</span> Raum für deinen nächsten großen Gedanken.</div></main>
-      <footer className="statusbar"><div><span>{pages} {pages === 1 ? 'Seite' : 'Seiten'}</span><span className="status-divider"/><button onClick={() => notify(`${wordLabel(words)} · ${textOf(snapshot).length.toLocaleString('de-DE')} Zeichen · ca. ${Math.max(1, Math.ceil(words / 220))} Minuten Lesezeit`)}>{selectionCount ? `${selectionCount} von ` : ''}{wordLabel(words)}</button><span className="status-divider"/><button onClick={() => setDialog('settings')}>{state.preferences.language === 'de-DE' ? 'Deutsch (Deutschland)' : state.preferences.language}<Check size={12}/></button></div><div><span className="checkpoint-hint"><Bookmark size={12}/>Strg+S für einen Sicherungspunkt</span><button onClick={() => setZoom(Math.max(40, zoom - 10))}>−</button><input type="range" aria-label="Zoom" min="40" max="150" step="5" value={zoom} onChange={e => setZoom(+e.target.value)}/><button onClick={() => setZoom(Math.min(150, zoom + 10))}>+</button><button className="zoom-value" onClick={() => setZoom(100)}>{zoom} %</button></div></footer>
+      <footer className="statusbar"><div><span>{pages} {pages === 1 ? 'Seite' : 'Seiten'}</span><span className="status-divider"/><button onClick={() => notify(`${wordLabel(words)} · ${textOf(snapshot).length.toLocaleString('de-DE')} Zeichen · ca. ${Math.max(1, Math.ceil(words / 220))} Minuten Lesezeit`)}>{selectionCount ? `${selectionCount} von ` : ''}{wordLabel(words)}</button><span className="status-divider"/><button onClick={() => setDialog('settings')}>{state.preferences.language === 'de-DE' ? 'Deutsch (Deutschland)' : state.preferences.language}<Check size={12}/></button></div><div><button className={`fit-width ${fitWidth ? 'active' : ''}`} aria-pressed={fitWidth} title="Seite automatisch an die Fensterbreite anpassen" onClick={() => setFitWidth(!fitWidth)}>Seitenbreite</button><span className="checkpoint-hint"><Bookmark size={12}/>Strg+S für einen Sicherungspunkt</span><button onClick={() => setZoom(Math.max(40, zoom - 10))}>−</button><input type="range" aria-label="Zoom" min="25" max="150" step="5" value={zoom} onChange={e => setZoom(+e.target.value)}/><button onClick={() => setZoom(Math.min(150, zoom + 10))}>+</button><button className="zoom-value" onClick={() => setZoom(100)}>{zoom} %</button></div></footer>
     </section>
-    {history && <HistoryPanel library={library} state={state} onClose={() => setHistory(false)} onCheckpoint={openCheckpoint}/>}
+    {history && <HistoryPanel library={library} state={state} modal={compact} onClose={() => setHistory(false)} onCheckpoint={openCheckpoint}/>}
     {toast && <div className="toast" role="status"><Check size={17}/>{toast}<button aria-label="Meldung schließen" onClick={() => setToast('')}><X size={14}/></button></div>}
     {dialog === 'checkpoint' && <Modal title="Einen guten Stand festhalten" subtitle="Automatisch gespeichert wird ohnehin. Dies ist dein persönlicher Meilenstein." onClose={close}><form onSubmit={e => { e.preventDefault(); const v = library.checkpoint('manual', checkpointName); notify(`${v?.label} angelegt · ${clock(Date.now())}`); close() }}><div className="modal-body"><Field label="Name des Sicherungspunkts"><input autoFocus placeholder="z. B. Bereit zur Abgabe" maxLength={100} value={checkpointName} onChange={e => setCheckpointName(e.target.value)}/></Field><p className="muted">Du findest diesen Stand dauerhaft im Versionsverlauf. Auch nach dem Schließen des Programms.</p></div><footer><button type="button" className="secondary" onClick={close}>Abbrechen</button><button className="primary"><Bookmark size={16}/>Sicherungspunkt anlegen</button></footer></form></Modal>}
     {dialog === 'templates' && <Modal wide title="Gute Dokumente beginnen hier." subtitle="Sorgfältig gesetzte Vorlagen. Bereit für deine Gedanken." onClose={close}><div className="template-filters">{['Alle', 'Beruf', 'Studium', 'Persönlich'].map(g => <button className={group === g ? 'active' : ''} key={g} onClick={() => setGroup(g)}>{g}</button>)}</div><div className="template-grid"><button className="template-card blank-template" onClick={() => { library.create(blank()); close() }}><div className="template-preview"><Plus size={30}/><span>Deine Ideen. Dein Anfang.</span></div><strong>Leeres Dokument</strong><small>Ganz von vorn</small></button>{[...templates, ...state.documents.filter(d => d.template).map(d => ({ name: d.head.title, group: 'Eigene', snapshot: d.head }))].filter(t => group === 'Alle' || t.group === group).map((t, i) => <button key={i} className="template-card" onClick={() => { library.create(structuredClone(t.snapshot)); close(); notify(`„${t.name}“ ist bereit.`) }}><div className={`template-preview preview-${i % 4}`}><span className="preview-eyebrow">VELLARO / {t.group.toUpperCase()}</span><h3>{t.name}</h3><span className="preview-rule"/><span className="mock-line"/><span className="mock-line"/><span className="mock-line short"/><span className="mock-heading"/><span className="mock-line"/><span className="mock-line"/></div><strong>{t.name}</strong><small>{t.group} · {t.snapshot.page.size}</small></button>)}</div></Modal>}

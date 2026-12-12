@@ -62,6 +62,14 @@ Die kleinen UI-Beschriftungen sind auf etwa 10–11 px angehoben und dunkler ges
 
 Die Übersicht ist auch unter **Ansicht → Tastenkürzel** sowie in der Hilfe erreichbar. Vollbild und Fokus sind unabhängig; Ansichts-Tastenkürzel ändern keine Dokumentinhalte. Bei geöffneten Dialogen werden die Leisten-Kürzel nicht ausgeführt. Auf dem Mac gilt ⌘ statt Strg, manche Tastaturen benötigen zusätzlich Fn. System/Browser können Kombinationen abfangen; bei gesperrter Fullscreen-API erscheint ein Hinweis. In der eingebetteten Vorschau kann Vollbild eingeschränkt sein.
 
+## Kleine Laptops und skalierte Windows-Anzeigen
+
+Unter 1400 CSS-Pixeln Fensterbreite wechselt die App in eine arbeitsflächenorientierte Ansicht – auch bei Windows-Anzeigeskalierung oder Browser-Zoom. Beide Seitenleisten sind zunächst geschlossen und öffnen bei Bedarf als überlagerte Panels statt den Editor schmaler zu machen. Schließen per Esc, Klick auf die abgedunkelte Fläche oder Schließen-Schalter; Tastaturfokus bleibt im geöffneten Panel. Die Desktop-Leistenpräferenzen werden dadurch nicht überschrieben.
+
+Das Menüband startet dort eingeklappt. Ein Klick auf einen Tab oder Strg+F1 öffnet die Werkzeuge. **Seitenbreite** in der Statusleiste passt den Dokumentzoom an den verfügbaren Platz an; Zoomregler, +/− oder 100 % wechseln wieder zur manuellen Ansicht. Die Anpassung verändert weder Dokumentformat noch Schriftgrößen im Export. Beim Wechsel in ein kleines Fenster wird die Breitenanpassung erneut aktiviert.
+
+Geprüfte Größen: 1366×768, 1280×720, 1024×640, 820×600 und 390×844. Auf schmalen Fenstern kann die Werkzeugzeile horizontal gescrollt werden, statt den gesamten Editor zu verbreitern. Auf sehr schmalen Handy-Displays ist eine ganze A4-Seite naturgemäß klein; dort kann man für besser lesbaren Text manuell hineinzoomen.
+
 ## Mehr Platz zum Schreiben
 
 - Die obere Leiste ist kompakter (48 px Titelzeile statt 69 px, schlankere Tabs/Werkzeuge).

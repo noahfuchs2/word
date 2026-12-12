@@ -51,3 +51,7 @@ Hover-Regressionsprüfung: Fokus-/Verlaufsschalter, Statusaktionen, Menütabs, k
 ## Produktwebsite
 
 Drei weitere Playwright-Tests mit separater statischer Preview: richtige Versions-/Commit-Anzeige, reale EXE/ZIP/HTML-/Lizenz-Downloads (EXE mit MZ-Dateikopf), FAQ, Start des integrierten Browser-Editors sowie 390-px-Mobilansicht ohne horizontales Überlaufen sowie Betrieb unter dem Projekt-Unterpfad `/word/`. Website-Build validiert die Download-Prüfsummen vor dem Kopieren. Öffentliches Pages-Deployment war wegen fehlender API-Berechtigung zum Aktivieren von Pages nicht direkt möglich; Einrichtungsschritt ist dokumentiert. Website-Build und Paketbau unter Linux geprüft; nativer Windows-Start weiterhin nicht neu getestet.
+
+## Adaptive Laptop-Ansicht
+
+Sieben weitere Editor-Integrationstests, insgesamt 33 Tests (11 Unit, 19 Editor-Browser, 3 Website-Browser), plus Paketprüfung. Viewports 1366×768, 1280×720, 1024×640, 820×600 und 390×844: initial volle Editorbreite, mehr als 75 % der Höhe als Arbeitsbereich, keine horizontale Überbreite bei automatischer Seitenbreite, schließbare Leisten-Panels, erreichbare Werkzeuge und Exportdialog im Fenster. Zusätzlich Fensterwechsel Laptop/Desktop mit bewahrten Desktoppräferenzen und manuellem Zoom; Tastaturfokus im Panel; neues Dokument anlegen, tippen und nach Reload wiederfinden. 1366×768 und 390×844 visuell geprüft. Die Messungen beziehen sich auf CSS-Pixel, nicht auf ein bestimmtes Windows-Skalierungsgerät. Native Windows-Prüfung bleibt separat erforderlich.
