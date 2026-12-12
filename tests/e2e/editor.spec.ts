@@ -164,3 +164,57 @@ test('hover controls have rounded padded hit surfaces', async ({ page }) => {
     await expect.poll(() => button.evaluate(e => getComputedStyle(e).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
   }
 })
+
+for (const [width,height] of [[1366,768],[1280,720],[1024,640],[820,600],[390,844]]) {
+  test(`compact editor is usable at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({width,height});await page.goto('/')
+    await expect(page.locator('.document-content')).toBeVisible()
+    await expect(page.locator('.sidebar')).toBeHidden();await expect(page.locator('.history-panel')).toHaveCount(0)
+    await expect(page.locator('.toolbar')).toBeHidden()
+    await expect(page.getByRole('button',{name:'Seitenbreite',exact:true})).toHaveAttribute('aria-pressed','true')
+    await expect.poll(()=>page.locator('.editor-area').evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(1)
+    const area=(await page.locator('.editor-area').boundingBox())!
+    expect(area.width).toBeGreaterThan(width*.98);expect(area.height).toBeGreaterThan(height*.75)
+    for (const selector of ['.topbar','.statusbar']) expect(await page.locator(selector).evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(1)
+    const paper=(await page.locator('.scaled-page').boundingBox())!
+    expect(paper.x).toBeGreaterThanOrEqual(area.x);expect(paper.x+paper.width).toBeLessThanOrEqual(area.x+area.width)
+    await page.getByRole('button',{name:'Linke Seitenleiste einblenden',exact:true}).click()
+    await expect(page.getByRole('dialog',{name:'Dokumentnavigation'})).toBeVisible()
+    await page.keyboard.press('Escape');await expect(page.locator('.sidebar')).toBeHidden()
+    await page.getByRole('button',{name:'Verlauf',exact:true}).click()
+    await expect(page.getByRole('dialog',{name:'Versionsverlauf',exact:true})).toBeVisible()
+    await page.getByRole('button',{name:'Seitenleiste schließen',exact:true}).click({position:{x:20,y:height/2}})
+    await expect(page.locator('.history-panel')).toHaveCount(0)
+    await page.getByRole('button',{name:'Einfügen',exact:true}).click();await expect(page.locator('.toolbar')).toBeVisible()
+    // Toolbar is horizontally scrollable, not clipped out of the viewport.
+    await page.getByRole('button',{name:'Bild',exact:true}).scrollIntoViewIfNeeded();await expect(page.getByRole('button',{name:'Bild',exact:true})).toBeInViewport()
+    await page.getByRole('button',{name:'Exportieren',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible()
+    const modal=(await page.getByRole('dialog').boundingBox())!;expect(modal.x).toBeGreaterThanOrEqual(0);expect(modal.y).toBeGreaterThanOrEqual(0);expect(modal.y+modal.height).toBeLessThanOrEqual(height)
+  })
+}
+
+test('resize preserves desktop preferences and manual zoom remains available', async ({ page }) => {
+  await page.goto('/');await expect(page.locator('.document-content')).toBeVisible()
+  await expect(page.locator('.sidebar')).toBeVisible();await expect(page.locator('.history-panel')).toBeVisible()
+  await page.setViewportSize({width:1280,height:720});await expect(page.locator('.sidebar')).toBeHidden()
+  await expect(page.getByRole('button',{name:'Seitenbreite',exact:true})).toHaveAttribute('aria-pressed','true')
+  await page.getByRole('slider',{name:'Zoom',exact:true}).fill('85')
+  await expect(page.getByRole('button',{name:'Seitenbreite',exact:true})).toHaveAttribute('aria-pressed','false')
+  await page.setViewportSize({width:1512,height:982});await expect(page.locator('.sidebar')).toBeVisible();await expect(page.locator('.history-panel')).toBeVisible()
+  await expect(page.getByRole('textbox',{name:'Dokumenttitel'})).toHaveValue('Die Alpen im Wandel')
+})
+
+test('laptop drawers support keyboard focus and creating a document leaves room to type', async ({ page }) => {
+  await page.setViewportSize({width:1280,height:720});await page.goto('/');await expect(page.locator('.document-content')).toBeVisible()
+  await page.getByRole('button',{name:'Linke Seitenleiste einblenden',exact:true}).click()
+  await expect(page.getByRole('button',{name:'Schließen',exact:true})).toBeFocused()
+  await page.keyboard.press('Shift+Tab');expect(await page.locator('.sidebar').evaluate(e=>e.contains(document.activeElement))).toBe(true)
+  await page.getByRole('button',{name:'Neues Dokument',exact:true}).click()
+  await page.locator('.template-card').filter({hasText:'Leeres Dokument'}).click()
+  await expect(page.locator('.sidebar')).toBeHidden()
+  const editor=page.locator('.document-content');await editor.click()
+  await page.keyboard.type('Ein guter Schreibplatz auf dem Laptop.')
+  await page.waitForTimeout(100);await page.reload()
+  await expect(editor).toContainText('Ein guter Schreibplatz auf dem Laptop.')
+  await expect(page.locator('.editor-area')).toBeVisible()
+})

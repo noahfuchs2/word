@@ -5,7 +5,7 @@ import type { Library, State } from '../core/library'
 import { clock, day, textOf, countWords, type Version } from '../core/document'
 import { IconButton, Modal } from './primitives'
 
-export function HistoryPanel({ library, state, onClose, onCheckpoint }: { library: Library; state: State; onClose: () => void; onCheckpoint: () => void }) {
+export function HistoryPanel({ library, state, onClose, onCheckpoint, modal = false }: { modal?: boolean; library: Library; state: State; onClose: () => void; onCheckpoint: () => void }) {
   const [selected, setSelected] = useState<Version>()
   const [filter, setFilter] = useState(false)
   const [confirm, setConfirm] = useState(false)
@@ -13,7 +13,7 @@ export function HistoryPanel({ library, state, onClose, onCheckpoint }: { librar
   const current = library.current.head
   const comparison = useMemo(() => selected ? diffWords(textOf(selected.snapshot), textOf(current)) : [], [selected, current.content])
   let lastDay = ''
-  return <aside className="history-panel">
+  return <aside className="history-panel" aria-label="Versionsverlauf" role={modal ? 'dialog' : undefined} aria-modal={modal ? true : undefined}>
     <div className="panel-heading"><div><History size={17}/><h2>Versionsverlauf</h2></div><IconButton icon={X} label="Verlauf schließen" onClick={onClose}/></div>
     <div className="history-intro"><span className="live-dot"/>Jede gute Idee bleibt erhalten.</div>
     <div className="history-actions"><button className="primary" onClick={onCheckpoint}><Bookmark size={15}/>Sicherungspunkt</button><button className={`icon-button ${filter ? 'active' : ''}`} onClick={() => setFilter(!filter)} title="Nur Sicherungspunkte" aria-label="Nur Sicherungspunkte"><Bookmark size={17}/></button></div>
