@@ -11,3 +11,7 @@ desktop/app.html
 desktop/*.syso
 desktop/payload_windows.go
 desktop/portable.bin
+
+# Reproducible build outputs (CI publishes these as artifacts).
+/downloads/
+/THIRD_PARTY_NOTICES.txt

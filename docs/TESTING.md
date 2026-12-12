@@ -43,3 +43,7 @@ Insgesamt 21 Tests (11 Unit-/Speicher-Tests, 10 Browser-Tests). Zusätzliche Abn
 23 Tests insgesamt (11 Unit-/Speicher-Tests, 12 Browser-Tests). Nachgestellt: Klick in einen großen nicht-editierbaren Seitenzwischenraum nach Fokuswechsel bewegt die Scrollposition unerwartet. Die Paginierungs-Widgets verwenden jetzt eine explizite Positionsauswahl am nahen Seitenrand ohne Scroll-Anforderung statt nativer Caret-Heuristik. Regression bei 65 %, 85 % und 100 % Zoom: kein Scrollsprung, Editor fokussiert, Text unverändert. Normale Textklicks und modifizierte Auswahlklicks bleiben unverändert. Scroll-Ankerkorrekturen sind im Editor-Scrollbereich deaktiviert.
 
 Hover-Regressionsprüfung: Fokus-/Verlaufsschalter, Statusaktionen, Menütabs, kleine Importaktion und Versionseinträge haben seitliches Padding, abgerundete Ecken und eine sichtbare Hover-Fläche. Dokument- und Druck-Layout unverändert.
+
+## Build-Artefakte ohne Git
+
+`downloads/` und generierte Lizenz-/Paketdateien sind nicht versioniert. Der Build wurde mit zuvor weggeräumtem Ausgabeordner erneut ausgeführt; `npm run package:win` erzeugt beide EXEs, die Offline-HTML, Prüfsummen, Lizenzen, kopierte Anleitung und ein ZIP ohne externe ZIP-Werkzeuge. `npm run test:package` prüft anschließend exakte ZIP-Inhalte (keine veralteten Dateien), Übereinstimmung mit den Einzeldateien, SHA-256-Prüfsummen und Windows-x64-PE-Header. GitHub Actions führt dieselbe Paketprüfung aus und lädt `downloads/` als CI-Artefakt hoch. Historische Commits bleiben unverändert.
