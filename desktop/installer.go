@@ -17,7 +17,7 @@ const uninstallKey = `Software\Microsoft\Windows\CurrentVersion\Uninstall\Vellar
 
 func ps(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
 func install() {
-	if message("Vellaro installieren", "Vellaro 1.0 wird nur für dein Benutzerkonto installiert. Es werden Startmenü- und Desktop-Verknüpfungen angelegt.\n\nDeine Dokumente bleiben lokal. Voraussetzung: Microsoft Edge WebView2 Runtime.\n\nJetzt installieren?", 0x24) != 6 {
+	if message("Vellaro installieren", "Vellaro "+appVersion+" wird nur für dein Benutzerkonto installiert. Es werden Startmenü- und Desktop-Verknüpfungen angelegt.\n\nDeine Dokumente bleiben lokal. Voraussetzung: Microsoft Edge WebView2 Runtime.\n\nJetzt installieren?", 0x24) != 6 {
 		return
 	}
 	root := filepath.Join(os.Getenv("LOCALAPPDATA"), "Programs", "Vellaro")
@@ -47,7 +47,7 @@ func install() {
 	if regErr == nil {
 		defer key.Close()
 		key.SetStringValue("DisplayName", "Vellaro")
-		key.SetStringValue("DisplayVersion", "1.0.0")
+		key.SetStringValue("DisplayVersion", appVersion)
 		key.SetStringValue("Publisher", "Vellaro Project")
 		key.SetStringValue("InstallLocation", root)
 		key.SetStringValue("UninstallString", `"`+uninstaller+`" --uninstall`)

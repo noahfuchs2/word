@@ -4,6 +4,14 @@ Eine eigenständige, lokal arbeitende Textverarbeitung für Windows und den Brow
 
 **Dies ist eine funktionsfähige erste Version, kein vollständiger Ersatz für Microsoft Word.** Der erfundene Produktname ist nicht markenrechtlich geprüft.
 
+## Produktwebsite
+
+Eine responsive Produktseite mit Installer-/Portable-/HTML-Downloads und Browser-Demo liegt als Quelltemplate unter `website/`. Nach jedem erfolgreichen Build auf `main` wird sie zusammen mit der App und den aktuellen Downloads via GitHub Pages veröffentlicht. Generierte Website-Dateien bleiben außerhalb von Git.
+
+**Einmalig erforderlich:** Repository → Settings → Pages → Source: **GitHub Actions**. Zieladresse nach erfolgreichem Deployment: **https://noahfuchs2.github.io/word/**. Die Aktivierung konnte mit den vorhandenen API-Rechten nicht vorgenommen werden.
+
+Lokal: `npm run build:site`, danach `npm run site:preview` → http://localhost:4174. Voraussetzungen wie beim Windows-Paketbau. Vollständige Einrichtung, Versionsveröffentlichung und alternatives Hosting: [`docs/WEBSITE.md`](docs/WEBSITE.md).
+
 ## Sofort ausprobieren
 
 Build-Ausgaben werden **nicht in Git versioniert**. Zum schnellen Start aus dem geklonten Repository:

@@ -15,3 +15,5 @@ desktop/portable.bin
 # Reproducible build outputs (CI publishes these as artifacts).
 /downloads/
 /THIRD_PARTY_NOTICES.txt
+
+/site-dist/

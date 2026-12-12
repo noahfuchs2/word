@@ -47,3 +47,7 @@ Hover-Regressionsprüfung: Fokus-/Verlaufsschalter, Statusaktionen, Menütabs, k
 ## Build-Artefakte ohne Git
 
 `downloads/` und generierte Lizenz-/Paketdateien sind nicht versioniert. Der Build wurde mit zuvor weggeräumtem Ausgabeordner erneut ausgeführt; `npm run package:win` erzeugt beide EXEs, die Offline-HTML, Prüfsummen, Lizenzen, kopierte Anleitung und ein ZIP ohne externe ZIP-Werkzeuge. `npm run test:package` prüft anschließend exakte ZIP-Inhalte (keine veralteten Dateien), Übereinstimmung mit den Einzeldateien, SHA-256-Prüfsummen und Windows-x64-PE-Header. GitHub Actions führt dieselbe Paketprüfung aus und lädt `downloads/` als CI-Artefakt hoch. Historische Commits bleiben unverändert.
+
+## Produktwebsite
+
+Drei weitere Playwright-Tests mit separater statischer Preview: richtige Versions-/Commit-Anzeige, reale EXE/ZIP/HTML-/Lizenz-Downloads (EXE mit MZ-Dateikopf), FAQ, Start des integrierten Browser-Editors sowie 390-px-Mobilansicht ohne horizontales Überlaufen sowie Betrieb unter dem Projekt-Unterpfad `/word/`. Website-Build validiert die Download-Prüfsummen vor dem Kopieren. Öffentliches Pages-Deployment war wegen fehlender API-Berechtigung zum Aktivieren von Pages nicht direkt möglich; Einrichtungsschritt ist dokumentiert. Website-Build und Paketbau unter Linux geprüft; nativer Windows-Start weiterhin nicht neu getestet.
