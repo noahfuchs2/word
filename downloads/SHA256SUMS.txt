@@ -1,0 +1,3 @@
+c4ca1a49ebf2eaf3fb62580c27f3112c816bfce50d511db24d2c396a42b8ecd0  Vellaro.html
+1f92117f12f9db7439094130b1e972e7a22bd1000a6675da4a5e1de6baf1e244  Vellaro-Portable-x64.exe
+c6c36c78610f6ea5a7aafc0f1d2b1c57ed8fd59ddb8e3db4fe574bfae6316117  Vellaro-Setup-x64.exe

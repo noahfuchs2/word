@@ -1,0 +1,29 @@
+# Prüfprotokoll und manuelle Abnahme
+
+Stand: 12. Dezember 2026. Umgebung: Debian Linux, Node 22.22.3, Go 1.26.4, headless Chromium 158.
+
+## Automatisiert
+
+- TypeScript im Strict-Modus und Vite-Produktionsbuild.
+- 11 Vitest-Tests: alle Vorlagen, Unicode-Wortzählung, Importvalidierung, Initialisierung ohne Duplikate, atomare Speicherung, konkurrierende Tabs, Crashjournal, neuere Daten bei Recovery, synchroner Journalbeginn, verlustschützende Wiederherstellung und benannte persistierte Sicherungspunkte.
+- Playwright: dreiseitige A4-Ansicht, echte Schrift, Bild und Verlauf; Autosave nach Neuladen; Strg+S und persistenter benannter Meilenstein; Wiederherstellung ohne zusätzliches Dokument und mit Sicherheitsversion; Vorlagen, Fettformatierung, Suche/Ersetzen, JSON- und DOCX-Downloads; JSON-Rundlauf mit Bild; lange Absätze und Paginierung ohne Layout-Artefakte im Dokumentformat.
+- Standalone-HTML unter `file://` in Chromium: Editor, Schrift, Bild, lokale Speicherung und drei Seiten ohne Webserver vorhanden.
+- Beispiel-PDF über Chromium-Druckengine: drei A4-Seiten, eingebettetes Bild, auswählbarer Text, kein zusätzliches Leerblatt. Visuelle Kontrolle der ersten Seite.
+- Windows EXEs: Cross-Build mit `GOOS=windows GOARCH=amd64 CGO_ENABLED=0`, PE x64 / GUI-Subsystem statisch geprüft.
+
+## Unter Windows noch erforderlich
+
+Keine Windows-VM und kein Wine verfügbar. **Folgendes ist nicht als getestet anzusehen:**
+
+1. EXE auf aktuellem Windows 10/11 x64 starten, mit vorhandener/fehlender WebView2 Runtime.
+2. Setup ohne Administratorrechte; Verknüpfungen auf Desktop/im Startmenü und Eintrag unter Apps prüfen.
+3. App neu öffnen, Arbeitsstand und Verlauf prüfen. HTML-/Browserprofil und Desktopprofil sind getrennt.
+4. PDF-Druckdialog und Dateidownloads in WebView2 bestätigen.
+5. JSON mit Bildern exportieren, auf anderes Profil übertragen und Inhalt vergleichen.
+6. Gleichzeitige Fenster, abruptes Beenden, Speicherknappheit und große Dokumente prüfen.
+7. Deinstallation: Programmdateien/Verknüpfungen entfernen, Dokumentprofil behalten.
+8. SmartScreen-/Antiviren-/Unternehmensrichtlinien beachten; Binärdateien sind nicht signiert.
+
+## Layoutgrenzen
+
+Einzelne extrem hohe Tabellenzeilen, Bilder oder verschachtelte Blöcke können größer als eine Seite sein. In diesem Fall Inhalte teilen oder verkleinern. Es handelt sich nicht um die Word-/LaTeX-Layoutengine. PDF vor Veröffentlichung ansehen. DOCX ist ein Basisformat-Austausch, kein verlustfreier Konverter; Formeln und komplexe Strukturen prüfen.
