@@ -21,6 +21,5 @@ for(const dir of ['desktop/vendor/github.com/jchv/go-webview2','desktop/vendor/g
  text+=`\n\n${'='.repeat(72)}\n${dir}\n`+fs.readFileSync(path.join(root,dir,fs.readdirSync(path.join(root,dir)).find(f=>/^LICENSE(\.|$)/i.test(f))),'utf8')
 }
 text+='\n\nMicrosoft WebView2 Loader SDK\n'+fs.readFileSync(path.join(root,'desktop/vendor/github.com/jchv/go-webview2/webviewloader/sdk/LICENSE'),'utf8')
-fs.writeFileSync(path.join(root,'THIRD_PARTY_NOTICES.txt'),text)
 fs.mkdirSync(path.join(root,'downloads'),{recursive:true});fs.writeFileSync(path.join(root,'downloads/THIRD_PARTY_NOTICES.txt'),text)
 console.log(`${seen.size} dependency packages documented.`)

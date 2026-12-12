@@ -6,14 +6,30 @@ Eine eigenständige, lokal arbeitende Textverarbeitung für Windows und den Brow
 
 ## Sofort ausprobieren
 
-Die fertigen Dateien befinden sich unter [`downloads/`](downloads/):
+Build-Ausgaben werden **nicht in Git versioniert**. Zum schnellen Start aus dem geklonten Repository:
+
+```sh
+npm ci
+npm run dev
+```
+
+Dann http://localhost:5173 öffnen. Dafür ist kein Go nötig.
+
+Zum Erzeugen der Offline-HTML und Windows-Pakete (Node.js 22.12+, npm und Go 1.23+ im PATH):
+
+```sh
+npm ci
+npm run package:win
+```
+
+Der Befehl baut die Oberfläche und erzeugt unter `downloads/` die folgenden Dateien. Ein separates ZIP-Programm ist nicht erforderlich. Alternativ unter **GitHub → Actions → Checks and Windows packages → erfolgreicher Lauf → Artifacts → Vellaro-Windows-x64** herunterladen (GitHub-Anmeldung kann erforderlich sein). Der Workflow ist auch manuell startbar.
 
 | Datei | Verwendung |
 |---|---|
 | **Vellaro.html** | Ohne Installation in einem aktuellen Edge oder Chrome öffnen. Vollständig offline, keine CDN-Abhängigkeiten. |
 | **Vellaro-Portable-x64.exe** | Unter Windows 10/11 x64 direkt starten, ohne Installation. |
 | **Vellaro-Setup-x64.exe** | Benutzerbezogene Installation mit Desktop-/Startmenü-Verknüpfungen und Eintrag zur Deinstallation. Keine Administratorrechte erforderlich. |
-| **Beispiel-Alpen.pdf** | Im Browser erzeugtes dreiseitiges A4-Beispiel mit auswählbarem Text. |
+| **Vellaro-Windows-x64.zip** | Vollständiges Paket mit beiden EXEs, Offline-HTML, Prüfsummen, Anleitung und Lizenzen. |
 | **SHA256SUMS.txt** | SHA-256-Prüfsummen der drei Anwendungsdateien. |
 
 Die EXE-Dateien benötigen **Microsoft Edge WebView2 Runtime**, auf Windows 11 normalerweise vorhanden. Offizieller Bezug: https://developer.microsoft.com/microsoft-edge/webview2/ . Die Runtime wird nicht mitgeliefert oder ungefragt heruntergeladen. Bei fehlender Runtime zeigt die App einen Hinweis; alternativ die HTML-Datei benutzen.
@@ -109,8 +125,16 @@ npm run package:win         # Cross-Build von jedem unterstützten Go-Host
 
 React/TypeScript/Vite, Tiptap/ProseMirror, IndexedDB via idb, KaTeX, docx/Mammoth; Windows-Hülle in Go mit WebView2. `desktop/vendor` enthält die festgelegten Go-Abhängigkeiten samt Lizenzen; der Windows-Build benötigt daher keinen Go-Moduldownload. Der Build bündelt die Oberfläche offline in einer HTML-Datei und bettet diese in beide EXEs ein.
 
-Tests und Einschränkungen: [`docs/TESTING.md`](docs/TESTING.md). Drittanbieterhinweise: [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
+Tests und Einschränkungen: [`docs/TESTING.md`](docs/TESTING.md). Drittanbieterhinweise werden beim Paketbau als `downloads/THIRD_PARTY_NOTICES.txt` erzeugt und im ZIP mitgeliefert.
 
 ## Bewusste Grenzen
 
 Keine VBA-/Office-Makros, Änderungsverfolgung/Kommentare, Echtzeit-Teamarbeit, automatische Literaturverwaltung/Verzeichnisse/Fußnoten, Serienbriefe, ODT-Unterstützung, frei schwebende Textfelder oder vollwertige Word-Dateiformat-Kompatibilität. Rechtschreibprüfung kommt vom Browser und dessen installierten Wörterbüchern. Die Seitenengine ist für normale Dokumente ausgelegt; sehr hohe Tabellenzeilen, Bilder oder komplex verschachtelte Listen können eine Seite überschreiten. Solche Inhalte verkleinern/aufteilen und PDF vor Abgabe prüfen. Weder Namensverfügbarkeit noch Produktions-Sicherheitsfreigabe werden zugesichert.
+
+### Was gehört in Git?
+
+Quellcode, Lockfiles, Build-Skripte, Tests und Dokumentation werden versioniert. `dist/`, `downloads/`, generierte eingebettete Desktop-Dateien und andere Build-Ausgaben sind ignoriert. EXEs, ZIPs, gebündelte HTML, Prüfsummen und kopierte Anleitungen lassen sich mit `npm run package:win` neu erstellen. Die früher exportierten Beispiel-PDF-/JSON-Dateien gehören nicht mehr zum Build; das Beispieldokument ist in der App enthalten und kann dort exportiert werden.
+
+Die wenigen DLLs unter `desktop/vendor` sind eine bewusste Ausnahme: fest versionierte Drittanbieter-Eingaben (WebView2 Loader) mit Lizenz, keine selbst erzeugten App-Binaries. Sie ermöglichen den vorhandenen Go-Build ohne Moduldownload.
+
+Die Bereinigung entfernt die früheren Build-Dateien aus dem aktuellen Git-Stand, **nicht aus alten Commits**. Eine nachträgliche Historienbereinigung wäre ein separater, koordinierter Rewrite mit Auswirkungen auf bestehende Klone und wird nicht automatisch ausgeführt.

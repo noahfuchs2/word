@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
+import { zipSync } from 'fflate'
 
 const root = path.resolve(import.meta.dirname, '..')
 const output = path.join(root, 'downloads')
@@ -26,4 +27,9 @@ try {
 }
 const files = ['Vellaro.html', 'Vellaro-Portable-x64.exe', 'Vellaro-Setup-x64.exe']
 writeFileSync(path.join(output, 'SHA256SUMS.txt'), files.map(f => `${createHash('sha256').update(readFileSync(path.join(output, f))).digest('hex')}  ${f}`).join('\n') + '\n')
-console.log('Windows x64 setup, portable app and standalone HTML written to downloads/.')
+const documentation = { 'README.md': 'LIESMICH.md', 'docs/FORMAT.md': 'JSON-FORMAT.md', 'docs/TESTING.md': 'TESTPROTOKOLL.md' }
+for (const [source, target] of Object.entries(documentation)) copyFileSync(path.join(root, source), path.join(output, target))
+// Use an explicit file list: never bundle stale output from earlier builds.
+const packaged = [...files, 'SHA256SUMS.txt', 'THIRD_PARTY_NOTICES.txt', ...Object.values(documentation)]
+writeFileSync(path.join(output, 'Vellaro-Windows-x64.zip'), zipSync(Object.fromEntries(packaged.map(name => [name, readFileSync(path.join(output, name))])), { level: 6 }))
+console.log('Windows x64 setup, portable app, standalone HTML, licenses, documentation and ZIP written to downloads/.')
