@@ -58,3 +58,40 @@ for(const width of [1280,640]) test(`native integrated titlebar fits at ${width}
   expect(await page.locator('.topbar').evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(1)
   for(const label of ['Fenster minimieren','Fenster maximieren','Fenster schließen']) await expect(page.getByRole('button',{name:label,exact:true})).toBeInViewport()
 })
+
+for (const width of [1427, 1512, 1920, 1280]) test(`native layout stays aligned through maximize and restore at ${width}px`, async ({page}) => {
+  await page.setViewportSize({width,height:955})
+  await simulateDesktop(page); await page.goto('/')
+  await expect(page.locator('.document-content')).toBeVisible()
+  const aligned = async () => {
+    const workspace = (await page.locator('.workspace').boundingBox())!
+    const topbar = (await page.locator('.topbar').boundingBox())!
+    const editor = (await page.locator('.editor-area').boundingBox())!
+    expect(workspace.y).toBe(0)
+    expect(workspace.height).toBe(955)
+    expect(topbar.y).toBe(0)
+    expect(workspace.width).toBeGreaterThan(width * .5)
+    expect(editor.height).toBeGreaterThan(600)
+    expect(editor.x).toBe(workspace.x)
+    for (const selector of ['.sidebar', '.history-panel']) {
+      const panel = page.locator(selector)
+      if (await panel.isVisible()) {
+        const box = (await panel.boundingBox())!
+        expect(box.y).toBe(0)
+        expect(box.height).toBe(955)
+        if (selector === '.sidebar') expect(box.x).toBe(0)
+        else expect(box.x + box.width).toBeCloseTo(width, 0)
+      }
+    }
+  }
+  await aligned()
+  await page.getByRole('button',{name:'Fenster maximieren',exact:true}).click()
+  await aligned()
+  await page.getByRole('button',{name:'Fenster wiederherstellen',exact:true}).click()
+  await aligned()
+  // The native edge overlay must not intercept clicks in the editor.
+  await page.locator('.document-content').click()
+  await page.keyboard.press('Control+End')
+  await page.keyboard.type('Layout bleibt bedienbar')
+  await expect(page.locator('.document-content')).toContainText('Layout bleibt bedienbar')
+})
