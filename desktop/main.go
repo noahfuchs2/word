@@ -49,7 +49,15 @@ func main() {
 		message("Vellaro", err.Error(), 0x10)
 		return
 	}
-	w := webview.NewWithOptions(webview.WebViewOptions{DataPath: filepath.Join(data, "WebView2"), AutoFocus: true, WindowOptions: webview.WindowOptions{Title: "Vellaro – Raum für deine Gedanken", Width: 1440, Height: 960, Center: true}})
+	// Avoid opening a 1440px window outside a small laptop's work area.
+	width, height := uint(1440), uint(960)
+	if screen := winCall("GetSystemMetrics", 0); screen > 100 && uint(screen)-60 < width {
+		width = uint(screen) - 60
+	}
+	if screen := winCall("GetSystemMetrics", 1); screen > 100 && uint(screen)-80 < height {
+		height = uint(screen) - 80
+	}
+	w := webview.NewWithOptions(webview.WebViewOptions{DataPath: filepath.Join(data, "WebView2"), AutoFocus: true, WindowOptions: webview.WindowOptions{Title: "Vellaro – Raum für deine Gedanken", Width: width, Height: height, Center: true, IconId: 1}})
 	if w == nil {
 		message("Vellaro – WebView2 fehlt", "Zum Start wird Microsoft Edge WebView2 Runtime benötigt. Auf Windows 11 ist sie in der Regel vorhanden.\n\nDownload: https://developer.microsoft.com/microsoft-edge/webview2/\n\nAlternativ kannst du Vellaro.html direkt in Edge oder Chrome öffnen.", 0x10)
 		return
@@ -57,6 +65,11 @@ func main() {
 	defer w.Destroy()
 	// A stable local origin preserves IndexedDB across launches and updates.
 	fileURL := (&url.URL{Scheme: "file", Path: "/" + filepath.ToSlash(path)}).String()
+	w.SetSize(640, 480, webview.HintMin)
+	// If custom chrome cannot initialize, retain the standard native title bar.
+	if os.Getenv("VELLARO_NATIVE_TITLEBAR") != "1" {
+		_ = configureChrome(w, fileURL)
+	}
 	w.Navigate(fileURL)
 	w.Run()
 }

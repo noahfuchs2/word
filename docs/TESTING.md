@@ -59,3 +59,36 @@ Sieben weitere Editor-Integrationstests, insgesamt 33 Tests (11 Unit, 19 Editor-
 ## Build-Voraussetzungen und npm-Audit
 
 Vitest 4.1.12 ersetzt die verwundbaren Testwerkzeug-Abhängigkeiten; `npm audit` für alle Abhängigkeiten meldet bei Prüfung null bekannte Schwachstellen. Vier Node-Buildtool-Tests prüfen fehlendes Go, alte/ungültige Versionsausgabe, unterstützte Versionen/Pfade mit Leerzeichen und andere Startfehler. Die Go-Prüfung läuft vor dem Frontend-Build sowie beim direkten Aufruf des Paket-Skripts. Der native Windows-Installationslauf wird dadurch nicht ersetzt.
+
+## Windows-Icon und integrierter Fensterrahmen
+
+`npm run package:win` rendert `desktop/icon.svg` in neun Icongrößen (16–256 px)
+und versieht Portable und Setup mit PE-Icon-/Versionsressourcen. Erst danach
+wird die Portable-EXE ins Setup eingebettet und werden Prüfsummen erstellt.
+`npm run test:package` prüft auch diese Ressourcen und den eingebetteten Payload.
+Verknüpfungen und die Deinstallationsliste verwenden das Icon der installierten EXE.
+Alle Binärdateien bleiben generierte, nicht versionierte Ausgaben.
+
+Die Windows-App verwendet die eigene Kopfzeile zum Ziehen und Doppelklicken
+(Maximieren/Wiederherstellen), mit drei integrierten Fensterknöpfen. Randbereiche
+starten natives Größenändern; Windows-Fensterstile und Alt+Leertaste bleiben
+bestehen. Alt+F4 und Schließen warten auf die lokale Speicherung; bei einem
+Speicherproblem ist Abbrechen möglich. Browser und HTML-Download bekommen keine
+zusätzlichen Fensterknöpfe. Die Desktop-Bridge ist auf feste Fensterbefehle und
+die lokale App-URL eingeschränkt.
+
+**Manuell auf Windows 10/11 prüfen (hier nicht nativ ausgeführt):**
+- Portable und Setup: Explorer-, Taskleisten-, Desktop- und Startmenü-Icon;
+  bei alten angehefteten Verknüpfungen diese lösen und neu anheften (Iconcache).
+- Keine zweite Titelzeile; Ziehen, Doppelklick, Minimieren und Wiederherstellen;
+  Windows+Pfeiltasten, Alt+Leertaste und Alt+F4; Taskleiste beim Maximieren frei.
+- Alle acht Ränder/Ecken, mehrere Monitore und 100/125/150/200 % Skalierung;
+  Windows-Snap per Ziehen/Tastatur. Das Windows-11-Snap-Hovermenü über dem
+  HTML-Maximierenknopf wird nicht nachgebildet.
+- Sofort nach einer Eingabe schließen und neu öffnen: Inhalt bleibt erhalten.
+- Falls ein Grafik-/Windowsproblem auftritt, startet die Umgebungsvariable
+  `VELLARO_NATIVE_TITLEBAR=1` mit dem klassischen Windows-Rahmen als Rückfall.
+
+Sechs zusätzliche Playwright-Tests simulieren ausschließlich die Bridge und
+prüfen Browser-Abgrenzung, feste Befehle, Maximierungszustand, Speicherschutz
+und die Kopfzeile bei 1280/640 CSS-Pixeln. Sie ersetzen keinen Windows-Laufzeittest.
