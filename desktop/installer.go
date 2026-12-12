@@ -41,13 +41,14 @@ func install() {
 		message("Installation fehlgeschlagen", err.Error(), 0x10)
 		return
 	}
-	script := `$w=New-Object -ComObject WScript.Shell; $p=[Environment]::GetFolderPath('Programs'); New-Item -ItemType Directory -Force -Path ($p+'\Vellaro') | Out-Null; $s=$w.CreateShortcut($p+'\Vellaro\Vellaro.lnk'); $s.TargetPath=` + ps(exe) + `; $s.Save(); $s=$w.CreateShortcut([Environment]::GetFolderPath('Desktop')+'\Vellaro.lnk'); $s.TargetPath=` + ps(exe) + `; $s.Save()`
+	script := `$w=New-Object -ComObject WScript.Shell; $p=[Environment]::GetFolderPath('Programs'); New-Item -ItemType Directory -Force -Path ($p+'\Vellaro') | Out-Null; $s=$w.CreateShortcut($p+'\Vellaro\Vellaro.lnk'); $s.TargetPath=` + ps(exe) + `; $s.IconLocation=` + ps(exe+",0") + `; $s.Save(); $s=$w.CreateShortcut([Environment]::GetFolderPath('Desktop')+'\Vellaro.lnk'); $s.TargetPath=` + ps(exe) + `; $s.IconLocation=` + ps(exe+",0") + `; $s.Save()`
 	err = exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script).Run()
 	key, _, regErr := registry.CreateKey(registry.CURRENT_USER, uninstallKey, registry.SET_VALUE)
 	if regErr == nil {
 		defer key.Close()
 		key.SetStringValue("DisplayName", "Vellaro")
 		key.SetStringValue("DisplayVersion", appVersion)
+		key.SetStringValue("DisplayIcon", exe+",0")
 		key.SetStringValue("Publisher", "Vellaro Project")
 		key.SetStringValue("InstallLocation", root)
 		key.SetStringValue("UninstallString", `"`+uninstaller+`" --uninstall`)

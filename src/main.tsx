@@ -14,6 +14,8 @@ import { exportWord } from './export/word'
 import { HistoryPanel } from './ui/History'
 import { Field, IconButton, Modal } from './ui/primitives'
 import { viewShortcuts } from './ui/shortcuts'
+import { useDesktop } from './ui/desktop'
+import { WindowControls } from './ui/WindowControls'
 import { useCompact } from './ui/responsive'
 import { useView } from './ui/view'
 import logo from './assets/logo.svg?inline'
@@ -79,6 +81,7 @@ function App({ library }: { library: Library }) {
   const setZoom = (value: number) => { setFitWidth(false); setManualZoom(value) }
   useEffect(() => { if (compact) setFitWidth(true) }, [compact])
   const [toast, setToast] = useState('')
+  const desktop = useDesktop(library, setToast)
   const [checkpointName, setCheckpointName] = useState('')
   const [query, setQuery] = useState('')
   const [find, setFind] = useState(false)
@@ -269,7 +272,8 @@ function App({ library }: { library: Library }) {
   const sheetStyle = { '--paper-width': `${size.width}px`, '--paper-height': `${size.height}px`, '--page-x': `${size.x}px`, '--page-y': `${size.y}px`, '--page-stride': `${size.stride}px`, '--doc-font': `"${snapshot.page.font}"`, '--doc-font-size': `${snapshot.page.fontSize}pt`, '--doc-line-height': snapshot.page.lineHeight, '--doc-accent': snapshot.page.accent, '--zoom': zoom / 100, '--page-count': pages } as CSSProperties
   const close = () => setDialog(null)
   const selectionCount = countWords(editor.state.doc.textBetween(editor.state.selection.from, editor.state.selection.to))
-  return <div className={`app ${!left ? 'left-closed' : ''} ${!history ? 'history-closed' : ''} ${!ribbon ? 'ribbon-collapsed' : ''} ${view.focus ? 'focus-mode' : ''} ${compact ? 'compact-layout' : ''}`}>
+  return <div className={`app ${!left ? 'left-closed' : ''} ${!history ? 'history-closed' : ''} ${!ribbon ? 'ribbon-collapsed' : ''} ${view.focus ? 'focus-mode' : ''} ${compact ? 'compact-layout' : ''} ${desktop.native ? 'native-window' : ''} ${desktop.maximized ? 'window-maximized' : ''}`}>
+    {desktop.native && !desktop.maximized && <div className="native-resize-handles" aria-hidden="true">{(['n','ne','e','se','s','sw','w','nw'] as const).map(edge => <div key={edge} className={`native-resize-edge edge-${edge}`} onPointerDown={e => { if (e.button !== 0) return; e.preventDefault(); desktop.command(`resize-${edge}`) }}/>)}</div>}
     <input hidden ref={fileInput} type="file" accept=".json,.docx" onChange={e => { const f = e.target.files?.[0]; if (f) void openFile(f); e.target.value = '' }}/>
     <input hidden ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e => { const f = e.target.files?.[0]; if (f) void insertImage(f); e.target.value = '' }}/>
     {compact && (left || history) && <button className="drawer-backdrop" aria-label="Seitenleiste schließen" onClick={() => setDrawer(null)}/>}
@@ -291,7 +295,13 @@ function App({ library }: { library: Library }) {
       <div className="sidebar-bottom"><div className="local-note"><ShieldCheck size={17}/><div><strong>Deine Worte bleiben bei dir.</strong><span>Lokal gespeichert. Ohne Cloud-Zwang.</span></div></div><button className="profile" onClick={() => setDialog('settings')}><span className="avatar">{state.preferences.name.split(' ').map(n => n[0]).slice(0, 2).join('')}</span><span><strong>{state.preferences.name}</strong><small>Persönlicher Arbeitsbereich</small></span><Settings size={17}/></button></div>
     </aside>
     <section className="workspace" inert={compact && (left || history) ? true : undefined}>
-      <header className="topbar"><div className="document-name"><IconButton icon={left ? PanelLeftClose : PanelLeftOpen} label={left ? 'Linke Seitenleiste ausblenden' : 'Linke Seitenleiste einblenden'} title="Linke Seitenleiste (Strg+Alt+1)" onClick={() => setLeft(!left)}/><span className="breadcrumb">Dokumente <span>/</span></span><input aria-label="Dokumenttitel" value={snapshot.title} onChange={e => library.edit({ title: e.target.value })}/><IconButton icon={Star} label="Favorit" active={doc.favorite} onClick={() => library.favorite(doc)}/></div><div className="topbar-actions"><button className="subtle focus-toggle" aria-pressed={view.focus} onClick={toggleFocus} title="Fokusmodus (Strg+Umschalt+F), Esc zum Verlassen"><Maximize size={16}/>{view.focus ? 'Fokus verlassen' : 'Fokus'}</button><IconButton icon={ribbon ? ChevronUp : ChevronDown} label={ribbon ? 'Menüband einklappen (Strg+F1)' : 'Menüband ausklappen (Strg+F1)'} onClick={toggleRibbon}/><span className={`saved-indicator ${state.save}`}><CloudCheck size={16}/>{state.save === 'saved' ? 'Gespeichert' : state.save === 'saving' ? 'Speichert …' : 'Nicht gesichert'}</span><button className={`subtle history-toggle ${history ? 'active' : ''}`} title="Versionsverlauf (Strg+Alt+2)" onClick={() => setHistory(!history)}><History size={16}/>Verlauf</button><button className="export-button" onClick={() => setDialog('export')}><Download size={15}/>Exportieren<ChevronDown size={13}/></button></div></header>
+      <header className="topbar" onMouseDown={e => {
+        if (!desktop.native || e.button !== 0 || e.detail > 1 || (e.target as HTMLElement).closest('button,input,select,a,textarea,[role="button"]')) return
+        e.preventDefault(); desktop.command('drag')
+      }} onDoubleClick={e => {
+        if (!desktop.native || (e.target as HTMLElement).closest('button,input,select,a,textarea,[role="button"]')) return
+        desktop.command('maximize')
+      }}><div className="document-name">{desktop.native && <button className="native-app-icon" aria-label="Windows-Fenstermenü" title="Windows-Fenstermenü (Alt+Leertaste)" onClick={() => desktop.command('system-menu')}><img src={logo} alt=""/></button>}<IconButton icon={left ? PanelLeftClose : PanelLeftOpen} label={left ? 'Linke Seitenleiste ausblenden' : 'Linke Seitenleiste einblenden'} title="Linke Seitenleiste (Strg+Alt+1)" onClick={() => setLeft(!left)}/><span className="breadcrumb">Dokumente <span>/</span></span><input aria-label="Dokumenttitel" value={snapshot.title} onChange={e => library.edit({ title: e.target.value })}/><IconButton icon={Star} label="Favorit" active={doc.favorite} onClick={() => library.favorite(doc)}/></div><div className="topbar-actions"><button className="subtle focus-toggle" aria-pressed={view.focus} onClick={toggleFocus} title="Fokusmodus (Strg+Umschalt+F), Esc zum Verlassen"><Maximize size={16}/>{view.focus ? 'Fokus verlassen' : 'Fokus'}</button><IconButton icon={ribbon ? ChevronUp : ChevronDown} label={ribbon ? 'Menüband einklappen (Strg+F1)' : 'Menüband ausklappen (Strg+F1)'} onClick={toggleRibbon}/><span className={`saved-indicator ${state.save}`}><CloudCheck size={16}/>{state.save === 'saved' ? 'Gespeichert' : state.save === 'saving' ? 'Speichert …' : 'Nicht gesichert'}</span><button className={`subtle history-toggle ${history ? 'active' : ''}`} title="Versionsverlauf (Strg+Alt+2)" onClick={() => setHistory(!history)}><History size={16}/>Verlauf</button><button className="export-button" onClick={() => setDialog('export')}><Download size={15}/>Exportieren<ChevronDown size={13}/></button></div>{desktop.native && <WindowControls maximized={desktop.maximized} command={desktop.command} onClose={desktop.requestClose}/>}</header>
       <div className="ribbon"><div className="ribbon-tabs"><div>{tabs.map(t => <button className={tab === t ? 'active' : ''} key={t} onClick={() => { setTab(t); setCompactTools(true); setView(v => ({ ...v, ribbon: true })) }}>{t}</button>)}<button onClick={() => setDialog('help')}>Hilfe</button></div><span><span className="live-dot"/>{state.save === 'saved' ? 'Automatisch gesichert' : state.save === 'saving' ? 'Wird gespeichert …' : 'Speicher prüfen'}</span></div>
       <div className="toolbar">
         <div className="tool-group undo-group"><IconButton icon={Undo2} label="Rückgängig (Strg+Z)" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}/><IconButton icon={Redo2} label="Wiederholen (Strg+Y)" disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()}/></div>

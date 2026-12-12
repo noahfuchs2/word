@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { unzipSync } from 'fflate'
 import path from 'node:path'
+import { NtExecutable, NtExecutableResource } from 'pe-library'
+import { Resource } from 'resedit'
 const root = path.resolve(import.meta.dirname, '..')
 const output = path.join(root, 'downloads')
 const zip = unzipSync(readFileSync(path.join(output, 'Vellaro-Windows-x64.zip')))
@@ -19,5 +21,12 @@ for (const name of ['Vellaro-Portable-x64.exe', 'Vellaro-Setup-x64.exe']) {
   const offset = data.readUInt32LE(0x3c)
   assert.equal(data.toString('ascii', offset, offset + 4), 'PE\0\0')
   assert.equal(data.readUInt16LE(offset + 4), 0x8664, 'Expected Windows x64')
+  const resources = NtExecutableResource.from(NtExecutable.from(data))
+  const icons = Resource.IconGroupEntry.fromEntries(resources.entries)
+  assert.equal(icons.length, 1, 'Expected one Windows application icon group')
+  assert.equal(icons[0].id, 1, 'Window IconId must match the resource group')
+  assert.equal(icons[0].getIconItemsFromEntries(resources.entries).length, 9, 'Expected icons from 16 to 256 px')
+  assert.equal(Resource.VersionInfo.fromEntries(resources.entries).length, 1, 'Expected Windows file version metadata')
 }
+assert.notEqual(readFileSync(path.join(output, 'Vellaro-Setup-x64.exe')).indexOf(readFileSync(path.join(output, 'Vellaro-Portable-x64.exe'))), -1, 'Setup must contain the resource-stamped portable EXE')
 console.log('Package verified: ZIP contents, checksums, documentation, licenses and Windows x64 PE headers.')

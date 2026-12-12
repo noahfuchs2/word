@@ -170,3 +170,13 @@ Ohne Go sind `npm run dev` und `npm run build` möglich; letzteres erzeugt die e
 ### npm-Sicherheitsmeldungen
 
 Nicht blind `npm audit fix --force` ausführen. Nach `git pull` und `npm ci` sollte das aktualisierte Lockfile verwendet werden. Vitest wurde gezielt auf 4.1.12 aktualisiert, um die gemeldeten Testwerkzeug-Schwachstellen zu beheben; der vollständige `npm audit` meldete bei der Prüfung null bekannte Schwachstellen. Dies ist eine Momentaufnahme der npm-Advisory-Datenbank, keine allgemeine Sicherheitsgarantie. CI prüft künftig das vollständige Audit ab Schweregrad moderate.
+
+### Windows-Fenster
+
+Portable und Setup erhalten beim Build ein eingebettetes Vellaro-Icon in neun
+Auflösungen. Die Windows-App integriert Minimieren, Maximieren/Wiederherstellen
+und Schließen in ihre eigene Kopfzeile – ohne zusätzliche native Titelleiste.
+Ziehen an freien Bereichen der Kopfzeile und Größenändern an den Rändern bleiben
+möglich. Im Browser und HTML-Download bleibt die normale Browsersteuerung zuständig.
+Hinweise zum Windows-Test und zur klassischen Titelleisten-Rückfalloption stehen
+in [docs/TESTING.md](docs/TESTING.md).
