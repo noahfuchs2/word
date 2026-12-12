@@ -1,5 +1,5 @@
 import { Extension, type Editor } from '@tiptap/core'
-import { Plugin, PluginKey } from '@tiptap/pm/state'
+import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { pageSize, type Page } from '../core/document'
 
@@ -22,13 +22,41 @@ export const Pagination = Extension.create({
             const el = document.createElement(row ? 'tr' : 'span')
             el.setAttribute('aria-hidden', 'true')
             el.className = 'page-spacer'
+            el.dataset.decorationKey = `${at}:${height}:${row}`
             el.style.height = `${height}px`
             el.style.setProperty('--spacer-height', `${height}px`)
             return el
           }, { key: `${at}:${height}:${row}`, side: -1, ignoreSelection: true })))
         },
       },
-      props: { decorations: state => key.getState(state) },
+      props: {
+        decorations: state => key.getState(state),
+        handleDOMEvents: {
+          mousedown(view, event) {
+            if (event.button !== 0 || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return false
+            // Empty page tails are tall, non-editable widgets. Native caret
+            // hit-testing may resolve them to the document end (especially
+            // after refocusing), then scroll the old/end selection into view.
+            const gaps = key.getState(view.state)?.find() || []
+            const widgets = Array.from(view.dom.querySelectorAll<HTMLElement>('.page-spacer'))
+            for (const gap of gaps) {
+              const hit = widgets.find(el => {
+                if (el.dataset.decorationKey !== gap.spec.key) return false
+                const r = el.getBoundingClientRect()
+                return event.clientY >= r.top && event.clientY < r.bottom && event.clientX >= r.left && event.clientX <= r.right
+              })
+              if (!hit) continue
+              const bounds = hit.getBoundingClientRect()
+              const bias = event.clientY < (bounds.top + bounds.bottom) / 2 ? -1 : 1
+              event.preventDefault()
+              view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(gap.from), bias)).setMeta('pointer', true))
+              view.focus() // ProseMirror focuses with preventScroll; no scrollIntoView transaction.
+              return true
+            }
+            return false
+          },
+        },
+      },
     })]
   },
 })

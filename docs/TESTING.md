@@ -37,3 +37,9 @@ Einzelne extrem hohe Tabellenzeilen, Bilder oder verschachtelte Blöcke können 
 ## Ergänzung: Lesbarkeit und Tastenkürzel
 
 Insgesamt 21 Tests (11 Unit-/Speicher-Tests, 10 Browser-Tests). Zusätzliche Abnahme: Seitenleisten per Tastatur auch bei Fokus im Dokument; Fokusmodus; echtes Fullscreen-API ein/aus; Tastenkürzel-Dialog, keine Ansichtsänderung hinter geöffnetem Dialog, unveränderter Dokumenttext. Schriftgrößen wichtiger UI-Metadaten mindestens 10 px, Dokument-Grundschrift weiterhin 13 pt / drei Beispielseiten. Native Windows-F11-/WebView2-Unterstützung weiterhin nicht separat getestet.
+
+## Ergänzung: Klickposition und Hover-Flächen
+
+23 Tests insgesamt (11 Unit-/Speicher-Tests, 12 Browser-Tests). Nachgestellt: Klick in einen großen nicht-editierbaren Seitenzwischenraum nach Fokuswechsel bewegt die Scrollposition unerwartet. Die Paginierungs-Widgets verwenden jetzt eine explizite Positionsauswahl am nahen Seitenrand ohne Scroll-Anforderung statt nativer Caret-Heuristik. Regression bei 65 %, 85 % und 100 % Zoom: kein Scrollsprung, Editor fokussiert, Text unverändert. Normale Textklicks und modifizierte Auswahlklicks bleiben unverändert. Scroll-Ankerkorrekturen sind im Editor-Scrollbereich deaktiviert.
+
+Hover-Regressionsprüfung: Fokus-/Verlaufsschalter, Statusaktionen, Menütabs, kleine Importaktion und Versionseinträge haben seitliches Padding, abgerundete Ecken und eine sichtbare Hover-Fläche. Dokument- und Druck-Layout unverändert.
