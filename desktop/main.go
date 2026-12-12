@@ -16,6 +16,8 @@ import (
 //go:embed app.html
 var files embed.FS
 
+var appVersion = "dev"
+
 func message(title, body string, flags uintptr) int32 {
 	t, _ := syscall.UTF16PtrFromString(title)
 	b, _ := syscall.UTF16PtrFromString(body)
