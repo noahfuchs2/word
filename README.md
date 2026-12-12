@@ -1,1 +1,90 @@
-# word
+# Vellaro
+
+Eine eigenständige, lokal arbeitende Textverarbeitung für Windows und den Browser. Deutsche Oberfläche, hochwertiger Serifensatz, acht Vorlagen und ein Versionsverlauf, der nicht mit dem Schließen des Dokuments endet.
+
+**Dies ist eine funktionsfähige erste Version, kein vollständiger Ersatz für Microsoft Word.** Der erfundene Produktname ist nicht markenrechtlich geprüft.
+
+## Sofort ausprobieren
+
+Die fertigen Dateien befinden sich unter [`downloads/`](downloads/):
+
+| Datei | Verwendung |
+|---|---|
+| **Vellaro.html** | Ohne Installation in einem aktuellen Edge oder Chrome öffnen. Vollständig offline, keine CDN-Abhängigkeiten. |
+| **Vellaro-Portable-x64.exe** | Unter Windows 10/11 x64 direkt starten, ohne Installation. |
+| **Vellaro-Setup-x64.exe** | Benutzerbezogene Installation mit Desktop-/Startmenü-Verknüpfungen und Eintrag zur Deinstallation. Keine Administratorrechte erforderlich. |
+| **Beispiel-Alpen.pdf** | Im Browser erzeugtes dreiseitiges A4-Beispiel mit auswählbarem Text. |
+| **SHA256SUMS.txt** | SHA-256-Prüfsummen der drei Anwendungsdateien. |
+
+Die EXE-Dateien benötigen **Microsoft Edge WebView2 Runtime**, auf Windows 11 normalerweise vorhanden. Offizieller Bezug: https://developer.microsoft.com/microsoft-edge/webview2/ . Die Runtime wird nicht mitgeliefert oder ungefragt heruntergeladen. Bei fehlender Runtime zeigt die App einen Hinweis; alternativ die HTML-Datei benutzen.
+
+Die Windows-Dateien sind **nicht digital signiert**. Windows/SmartScreen kann daher warnen. Herkunft prüfen, lokale Sicherheitsrichtlinien beachten. Es gibt keinen automatischen Updater.
+
+Die Windows-Binärdateien wurden unter Linux für Windows x64 cross-kompiliert und als PE-Dateien geprüft. **Ein Start, Installation, Deinstallation und nativer Druck auf einem echten Windows-Rechner konnten hier nicht getestet werden.** Browser-Tests ersetzen diese Windows-Prüfung nicht.
+
+## Funktionen
+
+- Formatierter Text, Überschriften, Fett/Kursiv/Unterstrichen/Durchgestrichen, Schriftarten/-größen, Textfarbe und Hervorhebung.
+- Absatz-Ausrichtung, Einzüge, Zeilenabstand, Aufzählungen, Nummerierung und Checklisten.
+- Tabellen mit veränderbaren Spaltenbreiten, Zeilen/Spalten, verbundenen Zellen.
+- Lokale eingebettete Bilder (auch über Zwischenablage oder Drag & Drop), sichere Links, Trennlinien, Seitenumbrüche und Datum.
+- LaTeX-Mathematik über KaTeX, Formeln per Klick erneut bearbeiten.
+- A4, A5, Letter, Hoch-/Querformat, Seitenränder, Grundschrift, Akzentfarbe, Kopf-/Fußzeilen und Seitenzahlen.
+- Seitenansicht mit automatischer Paginierung, Zoom, Dokumentgliederung und Fokusmodus.
+- Suche/Alle ersetzen (innerhalb von Textknoten; formatübergreifende Treffer sind nicht enthalten).
+- Dokumentbibliothek, Favoriten, Papierkorb und eigene Vorlagen.
+- Acht Vorlagen: Forschungsbericht, Lebenslauf, Geschäftsbrief, Projektvorschlag, wissenschaftliche Arbeit, Angebot, Besprechungsprotokoll und Essay. Beispieldaten sind fiktiv, keine wissenschaftlichen Belege.
+- Portables JSON einschließlich eingebetteter Bilder; JSON-Quelltext direkt in der App bearbeiten.
+- PDF über **Exportieren → Als PDF speichern** oder **Strg+P**. Im Systemdruckdialog „Als PDF speichern“ auswählen, Browser-Kopf-/Fußzeilen deaktivieren, Skalierung 100 %, Papierformat dem Dokument entsprechend. Der PDF-Text bleibt auswählbar.
+- DOCX-Import und -Export als **Basis-Interoperabilität**, nicht verlustfrei. Komplexe Layouts, Kopf-/Fußzeilen, Formeln, Bildproportionen und Spezialformatierungen im Zielprogramm prüfen. Formeln werden im DOCX-Export als LaTeX-Text übernommen; WebP für DOCX vorher in PNG/JPEG umwandeln.
+
+### Intelligente Versionen
+
+1. Jede Eingabe aktualisiert sofort den lokalen Arbeitsstand in IndexedDB. Ein synchrones, kleines Schreibjournal in localStorage überbrückt einen Abbruch zwischen Eingabe und Datenbank-Transaktion.
+2. Nach standardmäßig 30 Sekunden Schreibpause und spätestens nach drei Minuten kontinuierlichem Schreiben entsteht ein eigener automatischer Verlaufseintrag. Auch beim Dokumentwechsel oder Verlassen des Fensters wird ein ausstehender Stand festgehalten.
+3. **Strg+S** fragt nach einem Namen für einen dauerhaften Sicherungspunkt. Der Arbeitsstand ist davon unabhängig bereits gespeichert.
+4. Der Verlauf zeigt echte frühere Inhalte. Vor der Wiederherstellung gibt es einen Textvergleich und eine Bestätigung.
+5. Wiederherstellung erzeugt einen neuen Stand **im selben Dokument**. Ungesicherte Änderungen bekommen vorher einen Sicherheitsstand. Es entstehen keine versteckten „Wiederhergestellt (2)“-Dokumente.
+6. Veraltete Änderungen aus einem zweiten Fenster überschreiben dessen vorherigen Datenbankstand nicht unbemerkt: er bleibt als Sicherheitsversion erhalten. Kein Echtzeit-Merging; ein Neuladen kann zum Einlesen anderer Fenster nötig sein.
+7. Speicherung und Versionen werden in derselben Datenbanktransaktion geschrieben. Fehler werden sichtbar angezeigt, mit erneutem Speichern und JSON-Notexport.
+
+Kein Git muss installiert werden. Vollständige Snapshots sind bewusst einfach und nachvollziehbar; lokale Versionsanzahl ist nicht künstlich limitiert. Sehr lange Historien können entsprechend Speicher und RAM benötigen. Die Redo/Undo-Historie ist separat, auf 500 Schritte begrenzt, und nicht dauerhaft. Wiederherstellung setzt den Undo-Stack zurück; der dauerhafte Verlauf bleibt erhalten.
+
+**Kein Speichersystem verhindert jeden Datenverlust.** Bei ausgeschöpftem Browser-Speicher, privatem Modus, gelöschten Websitedaten, Hardwaredefekt oder gelöschtem App-Profil können Daten verloren gehen. Regelmäßig JSON an einen anderen Ort exportieren. Ein JSON-Export enthält den **aktuellen Dokumentstand**, nicht die gesamte lokale Versionshistorie. Ein ausdrücklicher JSON-/DOCX-Dateiimport öffnet ein neues Bibliotheksdokument; das ist anders als „Wiederherstellen“ im Verlauf.
+
+### Datenschutz und Speicherorte
+
+Die Anwendung selbst hat keine Konten, Telemetrie, Cloud-Synchronisation, externen Schriftarten oder Netzwerkdienste. Bilddateien werden lokal gespeichert und über Inhalts-IDs dedupliziert; externe Bild-URLs sind nicht erlaubt. Betriebssystem, WebView2 oder Browser können unabhängig davon Netzwerkfunktionen haben.
+
+- Browser: IndexedDB und localStorage unter der jeweiligen Herkunft. Vorschau, HTML-Datei und Desktop-App haben **getrennte** Speicher. Dokumente bei Bedarf über JSON übertragen. Datei-URLs und ihr Speicherverhalten hängen vom Browser ab; Pfad/Browser nicht ohne Backup wechseln.
+- Windows-App und portable EXE: `%LOCALAPPDATA%\Vellaro\WebView2`. Die HTML-Oberfläche liegt unter `%LOCALAPPDATA%\Vellaro\app.html` und wird bei jedem Start aktualisiert. „Portable“ bedeutet **keine Installation**, nicht vollständig ohne Schreibzugriff oder Speicher nur neben der EXE.
+- Installierte Programmdateien: `%LOCALAPPDATA%\Programs\Vellaro`.
+- Deinstallation unter Windows Einstellungen → Apps → Vellaro. Benutzerprofil und Dokumente bleiben absichtlich erhalten. Erst nach einem Backup kann `%LOCALAPPDATA%\Vellaro` manuell gelöscht werden.
+
+## Für KI-Agenten: offenes Dokumentformat
+
+Siehe [`docs/FORMAT.md`](docs/FORMAT.md). UTF-8-JSON, Schema-Version 1, Tiptap/ProseMirror-Inhaltsbaum. Kein binäres Office-Archiv zum Erstellen guter Dokumente nötig.
+
+## Entwicklung
+
+Voraussetzungen: Node.js 22.12+ (getestet mit 22.22), npm; für Windows-Pakete Go 1.23+ (getestet mit Go 1.26.4).
+
+```sh
+npm ci
+npm run dev                 # 0.0.0.0:5173; im Browser öffnen
+npm test                    # 11 Unit-/Speicher-/Recovery-Tests
+npx playwright install chromium
+npm run test:e2e            # Browser-Integrationstests
+npm run build               # TypeScript-Prüfung, eigenständiges dist/index.html
+npm run package:win         # Cross-Build von jedem unterstützten Go-Host
+```
+
+`GO_BINARY` kann auf ein bestimmtes Go-Binary zeigen. Für einen vorhandenen Chromium-Browser `CHROMIUM_PATH=/pfad/zu/chromium npm run test:e2e` verwenden. In minimalen Linux-Containern müssen dessen Systembibliotheken vorhanden sein.
+
+React/TypeScript/Vite, Tiptap/ProseMirror, IndexedDB via idb, KaTeX, docx/Mammoth; Windows-Hülle in Go mit WebView2. `desktop/vendor` enthält die festgelegten Go-Abhängigkeiten samt Lizenzen; der Windows-Build benötigt daher keinen Go-Moduldownload. Der Build bündelt die Oberfläche offline in einer HTML-Datei und bettet diese in beide EXEs ein.
+
+Tests und Einschränkungen: [`docs/TESTING.md`](docs/TESTING.md). Drittanbieterhinweise: [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
+
+## Bewusste Grenzen
+
+Keine VBA-/Office-Makros, Änderungsverfolgung/Kommentare, Echtzeit-Teamarbeit, automatische Literaturverwaltung/Verzeichnisse/Fußnoten, Serienbriefe, ODT-Unterstützung, frei schwebende Textfelder oder vollwertige Word-Dateiformat-Kompatibilität. Rechtschreibprüfung kommt vom Browser und dessen installierten Wörterbüchern. Die Seitenengine ist für normale Dokumente ausgelegt; sehr hohe Tabellenzeilen, Bilder oder komplex verschachtelte Listen können eine Seite überschreiten. Solche Inhalte verkleinern/aufteilen und PDF vor Abgabe prüfen. Weder Namensverfügbarkeit noch Produktions-Sicherheitsfreigabe werden zugesichert.
